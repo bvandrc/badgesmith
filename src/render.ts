@@ -11,7 +11,7 @@ import { type BadgeFont, digitCapRatio, fontFamily, textWidth } from './text.ts'
  * the line's baseline as an `<img>` would.
  */
 export type BadgeItem =
-  | { icon: string; value?: string }
+  | { icon: string; value?: string | undefined }
   | { icon?: string; value: string }
 
 /** The sides an icon may sit on, relative to its own value. */
@@ -33,26 +33,26 @@ export type BadgeStyle = {
    *
    * @default '2f363d' — near-black slate grey, GitHub's dark surface
    */
-  color?: string
+  color?: string | undefined
   /**
    * Icon fill.
    *
    * @default '8B949E' — mid grey, legible on the default background without
    * competing with the value text
    */
-  iconColor?: string
+  iconColor?: string | undefined
   /**
    * Value fill.
    *
    * @default 'fff' — white
    */
-  textColor?: string
+  textColor?: string | undefined
   /**
    * Pill height in px — the box, which the contents are centred in.
    *
    * @default 20 — shields' own flat-square height
    */
-  height?: number
+  height?: number | undefined
   /**
    * Space above and below the contents in px.
    *
@@ -62,7 +62,7 @@ export type BadgeStyle = {
    *
    * @default 15% of `height` — the shields proportion, 3px at the default
    */
-  padY?: number
+  padY?: number | undefined
   /**
    * Draws every value in the bold face.
    *
@@ -71,7 +71,7 @@ export type BadgeStyle = {
    *
    * @default false
    */
-  bold?: boolean
+  bold?: boolean | undefined
   /**
    * Draws a line under every value.
    *
@@ -80,7 +80,7 @@ export type BadgeStyle = {
    *
    * @default false
    */
-  underline?: boolean
+  underline?: boolean | undefined
   /**
    * Draws a line through every value, as for something no longer on offer.
    *
@@ -89,7 +89,7 @@ export type BadgeStyle = {
    *
    * @default false
    */
-  strikethrough?: boolean
+  strikethrough?: boolean | undefined
   /**
    * How large each icon is against its own value, as a fraction of normal.
    *
@@ -100,7 +100,7 @@ export type BadgeStyle = {
    *
    * @default 1
    */
-  iconScale?: number
+  iconScale?: number | undefined
   /**
    * Which side of its value each icon sits on.
    *
@@ -109,13 +109,13 @@ export type BadgeStyle = {
    *
    * @default 'left' — the icon leads, as shields' logo does
    */
-  iconSide?: IconSide
+  iconSide?: IconSide | undefined
   /**
    * Corner radius in px, at the pill's natural height.
    *
    * @default 0 — square corners, matching shields' flat-square
    */
-  radius?: number
+  radius?: number | undefined
   /**
    * Text size in px, overriding the size the box would otherwise set.
    *
@@ -126,7 +126,7 @@ export type BadgeStyle = {
    *
    * @default 11/14 of the room the contents are given
    */
-  fontSize?: number
+  fontSize?: number | undefined
   /**
    * Which face every value is drawn in.
    *
@@ -136,7 +136,7 @@ export type BadgeStyle = {
    *
    * @default 'verdana' — shields' own font
    */
-  font?: BadgeFont
+  font?: BadgeFont | undefined
 }
 
 export type BadgeOptions = BadgeStyle & { items: BadgeItem[] }

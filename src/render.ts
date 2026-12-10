@@ -64,14 +64,9 @@ export type BadgeWeight = MergeExclusive<
   }
 >
 
-/** The one weight a badge's two flags ask for, as the text helpers take it. */
-export const textWeight = ({
-  bold,
-  semibold,
-}: {
-  bold?: boolean
-  semibold?: boolean
-}): TextWeight => (bold ? 'bold' : semibold ? 'semibold' : 'regular')
+/** The one weight a badge's flags ask for, as the text helpers take it. */
+export const textWeight = ({ bold, semibold }: BadgeWeight): TextWeight =>
+  bold ? 'bold' : semibold ? 'semibold' : 'regular'
 
 /** How the pill looks, independent of what it holds. */
 export type BadgeStyle = BadgeWeight & {
@@ -267,11 +262,11 @@ export const renderBadge = ({
   iconScale = 1,
   underline = false,
   strikethrough = false,
-  bold = false,
-  semibold = false,
   font = 'verdana',
   fontSize: fontSizeOverride,
   letterSpacing = 0,
+  // kept together, since the type admits one of the two at most
+  ...weightFlags
 }: BadgeOptions) => {
   // Contents scale to the room padY leaves rather than to the box, so
   // trimming it grows them instead of cropping the pill. The two branches are
@@ -292,7 +287,7 @@ export const renderBadge = ({
   // only the text is decoupled: the icons, the end padding, and the gaps still
   // follow the box, so a badge keeps the proportions of the ones beside it
   const fontSize = fontSizeOverride ?? scaledFontSize
-  const weight = textWeight({ bold, semibold })
+  const weight = textWeight(weightFlags)
 
   const measured = items.map((item) => {
     const icon = item.icon === undefined ? undefined : getIcon(item.icon)

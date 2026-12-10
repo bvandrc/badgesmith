@@ -187,7 +187,7 @@ export const validateStyle = (style: unknown): BadgeStyle => {
     const max = maxFontSize(
       font,
       contentsHeight(parsed.data),
-      textWeight({ bold, semibold })
+      textWeight(weight)
     )
     if (fontSize > max) {
       throw new InvalidBadgeError(

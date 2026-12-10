@@ -49,10 +49,10 @@ const INK_SAFETY = 0.95
  * None of these families ships a semibold face, so a reader asked for one is
  * given the bold face instead. Semibold is the regular face with an outline in
  * its own colour, which thickens each stroke by this much while every glyph
- * still advances exactly as the regular one does — a quarter pixel at the
+ * still advances exactly as the regular one does — about 0.4px at the
  * default 11px.
  */
-export const SEMIBOLD_STROKE = 1 / 44
+export const SEMIBOLD_STROKE = 1 / 28
 
 /**
  * The largest font size that fits `contentsHeight` without the box cutting it.

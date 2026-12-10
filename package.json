@@ -68,7 +68,7 @@
     "preact": "^11",
     "preact-render-to-string": "^6",
     "simple-icons": "^16",
-    "ts-extras": "^3",
+    "ts-extras": "^2",
     "tsdown": "^0.23",
     "tsx": "^4",
     "type-fest": "^5",

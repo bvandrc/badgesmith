@@ -94,6 +94,7 @@ const styleParamsSchema = zObject({
   padY: zOptional(zNumberParam),
   iconScale: zOptional(zNumberParam),
   bold: zOptional(zFlagParam),
+  semibold: zOptional(zFlagParam),
   underline: zOptional(zFlagParam),
   strikethrough: zOptional(zFlagParam),
   iconSide: zOptional(zString()),

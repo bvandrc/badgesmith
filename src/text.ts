@@ -44,16 +44,34 @@ export const digitCapRatio = (font: BadgeFont) => METRICS[font].capRatio
 const INK_SAFETY = 0.95
 
 /**
+ * How thick a semibold value's outline is, as a fraction of its font size.
+ *
+ * None of these families ships a semibold face, so a reader asked for one is
+ * given the bold face instead. Semibold is the regular face with an outline in
+ * its own colour, which thickens each stroke by this much while every glyph
+ * still advances exactly as the regular one does — about a third of a pixel
+ * at the default 11px.
+ */
+export const SEMIBOLD_STROKE = 1 / 32
+
+/**
  * The largest font size that fits `contentsHeight` without the box cutting it.
  *
  * Text is centred on its cap height, so the baseline sits `capRatio / 2` below
  * the middle. What reaches past the edges from there is the ink above and
  * below that baseline, and whichever end runs out first sets the limit.
+ * `semibold` allows for the outline, which reaches past the ink at both ends.
  */
-export const maxFontSize = (font: BadgeFont, contentsHeight: number) => {
+export const maxFontSize = (
+  font: BadgeFont,
+  contentsHeight: number,
+  { semibold = false }: { semibold?: boolean } = {}
+) => {
   const { capRatio, ink } = METRICS[font]
-  const overTop = 2 * ink.above - capRatio
-  const underBottom = capRatio + 2 * ink.below
+  // the outline is centred on each glyph's edge, so half of it lies outside
+  const outline = semibold ? SEMIBOLD_STROKE / 2 : 0
+  const overTop = 2 * (ink.above + outline) - capRatio
+  const underBottom = capRatio + 2 * (ink.below + outline)
   return (contentsHeight / Math.max(overTop, underBottom)) * INK_SAFETY
 }
 

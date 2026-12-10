@@ -12,7 +12,13 @@ const codeBlock = (code: string, lang = '') =>
 /** One example: its title, the badge itself, and the URL to copy. */
 const exampleSection = (example: Example) => `**${example.title}**
 
-${render(<ExampleBadge origin={WORKER_ORIGIN} {...example} />)}
+${render(
+  <ExampleBadge
+    origin={WORKER_ORIGIN}
+    title={example.title}
+    path={example.path}
+  />
+)}
 
 ${codeBlock(`${WORKER_ORIGIN}${example.path}`)}`
 
@@ -23,7 +29,9 @@ export const readme = `<!-- GENERATED FILE — do not edit directly. Edit site/ 
 
 Renders several icon/value pairs as a **single** SVG badge, on demand.
 
-${render(<ExampleBadge origin={WORKER_ORIGIN} {...HERO} />)}
+${render(
+  <ExampleBadge origin={WORKER_ORIGIN} title={HERO.title} path={HERO.path} />
+)}
 
 ${codeBlock(`${WORKER_ORIGIN}${HERO.path}`)}
 
@@ -72,7 +80,7 @@ Opening the root with no query returns an HTML page of the same examples as abov
 | \`underline\` | \`false\` | \`true\` or \`false\`; draws a line under every value |
 | \`strikethrough\` | \`false\` | \`true\` or \`false\`; draws a line through every value |
 | \`radius\` | \`0\` | corner radius; \`0\` matches shields' flat-square |
-| \`font\` | \`verdana\` | \`verdana\`, \`arial\`, \`times\` or \`courier\` |
+| \`font\` | \`verdana\` | \`verdana\`, \`arial\`, \`times\`, or \`courier\` |
 | \`fontSize\` | from the box | text size in px, independent of \`height\` |
 
 \`bold=true\` draws the values in Verdana's bold face, measured against that face's own metrics — its glyphs advance further than the regular one's, so measuring bold text against regular widths would leave it wider than the pill drawn for it.
@@ -89,7 +97,7 @@ A run of ordinary spaces in a value collapses to one when the SVG is drawn, and 
 
 Values may carry emoji. They are drawn from the reader's own emoji font, which keeps their colour — a \`textColor\` does not flatten them — and they are measured by grapheme, so one carrying a variation selector, a flag, or a joined sequence takes a single advance rather than one per code point.
 
-\`fontSize\` sets the text size directly, instead of letting the box set it. By default the text scales with the room \`padY\` leaves, which ties how large it reads to how tall the badge is — and the height is what badges align by, since an image sits on the line's baseline and a badge centres its contents, so equal heights put equal centres. Setting \`fontSize\` decouples the two: a badge can hold larger text and still line up with the ones beside it. Only the text moves; the icons, the end padding and the gaps still follow the box.
+\`fontSize\` sets the text size directly, instead of letting the box set it. By default the text scales with the room \`padY\` leaves, which ties how large it reads to how tall the badge is — and the height is what badges align by, since an image sits on the line's baseline and a badge centres its contents, so equal heights put equal centres. Setting \`fontSize\` decouples the two: a badge can hold larger text and still line up with the ones beside it. Only the text moves; the icons, the end padding, and the gaps still follow the box.
 
 Text too large for its box is refused rather than drawn clipped. The limit depends on the face as well as the room the padding leaves, and the error names it.
 
@@ -120,8 +128,6 @@ Private repos aren't readable this way — pass their numbers to \`/\` instead.
 Any [octicon](https://primer.style/foundations/icons) slug works — all 408 of them, square or not — plus 183 brand marks from [simple-icons](https://simpleicons.org) for languages and the tools built around them. Those are a curated set rather than the whole 3,467-icon catalogue, which would be 4.4MB of path data: the list is [scripts/simple-icon-slugs.ts](https://github.com/bvandrc/badgesmith/blob/main/scripts/simple-icon-slugs.ts). Where a slug belongs to both, the octicon keeps it. Something missing? [Open an issue](https://github.com/bvandrc/badgesmith/issues/new) asking for it, or a pull request adding its slug to [that file](https://github.com/bvandrc/badgesmith/blob/main/scripts/simple-icon-slugs.ts) — anything [simple-icons](https://simpleicons.org) has can go in.
 
 An item may be an icon on its own, written with a trailing colon — \`items=react:\`. It draws to the same box as the badges beside it, so it centres with them, which a bare \`<img>\` of the same mark cannot: an image sits on the line's baseline instead.
-
-An item may be an icon on its own, written with a trailing colon — \`items=shield-check:\`. It draws to the same box as the badges beside it, so it centres with them, which a bare \`<img>\` of the same mark cannot: an image sits on the line's baseline instead.
 
 ## As a package
 

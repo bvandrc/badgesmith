@@ -28,10 +28,10 @@ export const CONTENT_TYPES = {
 } as const
 
 /**
- * A request the caller can fix. Its message is sent back as the 400 body, so
- * it has to read as an explanation rather than an internal detail.
+ * A request the caller can fix.
  *
- * Only this type becomes a 400 — anything else thrown is a bug and propagates,
+ * Its message is sent back as the 400 body, so it has to read as an
+ * explanation rather than an internal detail. Only this type becomes a 400 — anything else thrown is a bug and propagates,
  * so a broken handler surfaces as a 500 instead of a misleading 400.
  */
 export class BadRequestError extends Error {}

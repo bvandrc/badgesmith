@@ -185,7 +185,7 @@ export const contentsHeight = ({
   padY,
 }: Pick<BadgeStyle, 'height' | 'padY'>) =>
   padY === undefined
-    ? (height / BASE_HEIGHT) * BASE_PROPORTIONS.iconSize
+    ? (height / BASE_HEIGHT) * BASE_PROPORTIONS.ICON_SIZE
     : height - 2 * padY
 
 /**
@@ -195,15 +195,15 @@ export const contentsHeight = ({
  * real one without looking out of place.
  */
 const BASE_PROPORTIONS = {
-  fontSize: 11,
-  iconSize: 14,
+  FONT_SIZE: 11,
+  ICON_SIZE: 14,
   // between the pill's edge and its first and last contents
-  endPad: 6,
-  // between an icon and its own value, kept tighter than itemGap so a pair
+  END_PAD: 6,
+  // between an icon and its own value, kept tighter than ITEM_GAP so a pair
   // reads as one thing
-  iconGap: 4,
+  ICON_GAP: 4,
   // between one icon/value pair and the next
-  itemGap: 9,
+  ITEM_GAP: 9,
 } as const
 
 const escapeText = (text: string) =>
@@ -244,23 +244,23 @@ export const renderBadge = ({
   const scale =
     padY === undefined
       ? height / BASE_HEIGHT
-      : (height - 2 * padY) / BASE_PROPORTIONS.iconSize
+      : (height - 2 * padY) / BASE_PROPORTIONS.ICON_SIZE
   const {
-    fontSize: scaledFontSize,
-    iconSize,
-    endPad,
-    iconGap,
-    itemGap,
+    FONT_SIZE: scaledFontSize,
+    ICON_SIZE: iconSize,
+    END_PAD: endPad,
+    ICON_GAP: iconGap,
+    ITEM_GAP: itemGap,
   } = mapValues(BASE_PROPORTIONS, (value) => value * scale)
-  // only the text is decoupled: the icons, the end padding and the gaps still
+  // only the text is decoupled: the icons, the end padding, and the gaps still
   // follow the box, so a badge keeps the proportions of the ones beside it
   const fontSize = fontSizeOverride ?? scaledFontSize
 
   const measured = items.map((item) => {
     const icon = item.icon === undefined ? undefined : getIcon(item.icon)
     // octicons are not all square — scale by height and let width follow, so a
-    // wide one (logo-github is 49x16) renders undistorted and advances further
-    // what the icon's own path is drawn at, shrunk by what the caller asked
+    // wide one (logo-github is 49x16) renders undistorted and advances further.
+    // iconScale then shrinks it by what the caller asked for
     const drawScale = icon ? (iconSize * iconScale) / icon.height : 0
     return {
       slug: item.icon,

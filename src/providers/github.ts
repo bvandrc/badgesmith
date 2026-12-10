@@ -7,17 +7,15 @@ type RepoCounts = { commits: number; prs: number }
 
 const zRepo = zString().check(zRegex(/^[\w.-]+\/[\w.-]+$/))
 
-/**
- * Total number of items behind a paginated list endpoint.
- *
- * With per_page=1 the Link header's rel="last" page number *is* the total,
- * which avoids walking the pages.
- */
+/** Total number of items behind a paginated list endpoint, asked for with per_page=1. */
 const total = async (url: string, headers: Record<string, string>) => {
   const res = await fetch(url, { headers })
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status} for ${url}`)
   }
+  // at one item per page the Link header's rel="last" page number *is* the
+  // total, which avoids walking the pages; a list that fits on one page has
+  // no such link
   const last = res.headers
     .get(HEADERS.LINK)
     ?.match(/[?&]page=(\d+)>; rel="last"/)

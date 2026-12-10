@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { objectEntries } from 'ts-extras'
 
 import {
   InvalidBadgeError,
@@ -13,14 +14,19 @@ import type { BadgeItem } from '../render.ts'
  * Asserts `fn` rejects the input, for the reason `text` names.
  *
  * Matched as a substring, so these do not break when an example or a link in
- * a message is reworded — only when the reason itself changes.
+ * a message is reworded — only when the reason itself changes. A loop passes
+ * the input it is on as `message`, so a failure names it.
  */
-const rejects = (fn: () => unknown, text: string) =>
+const rejects = (
+  fn: () => unknown,
+  text: string,
+  message = `expected an InvalidBadgeError containing: ${text}`
+) =>
   assert.throws(
     fn,
     (error: unknown) =>
       error instanceof InvalidBadgeError && error.message.includes(text),
-    `expected an InvalidBadgeError containing: ${text}`
+    message
   )
 
 describe('validateItems', () => {
@@ -45,12 +51,18 @@ describe('validateItems', () => {
   })
 
   test('rejects an unknown icon', () => {
-    rejects(
-      () => validateItems([{ icon: 'nope', value: '1' }]),
-      'unknown icon "nope"'
-    )
-    // an icon alone still has to be one
-    rejects(() => validateItems([{ icon: 'nope' }]), 'unknown icon "nope"')
+    for (const item of [
+      // beside a value
+      { icon: 'nope', value: '1' },
+      // an icon alone still has to be one
+      { icon: 'nope' },
+    ] satisfies BadgeItem[]) {
+      rejects(
+        () => validateItems([item]),
+        'unknown icon "nope"',
+        JSON.stringify(item)
+      )
+    }
   })
 
   test('rejects an item with nothing to draw', () => {
@@ -119,14 +131,14 @@ describe('validateStyle', () => {
   })
 
   test('rejects a color that is not 3- or 6-digit hex', () => {
-    const hex = "must be a 3- or 6-digit hex color without '#'"
+    const HEX_MESSAGE = "must be a 3- or 6-digit hex color without '#'"
     // only the background can be dropped, so only its message offers the keyword
     const MESSAGES = {
-      color: `${hex}, or 'none'`,
-      iconColor: hex,
-      textColor: hex,
+      color: `${HEX_MESSAGE}, or 'none'`,
+      iconColor: HEX_MESSAGE,
+      textColor: HEX_MESSAGE,
     }
-    for (const [key, message] of Object.entries(MESSAGES)) {
+    for (const [key, message] of objectEntries(MESSAGES)) {
       rejects(() => validateStyle({ [key]: 'xyz' }), `${key} ${message}`)
       // a color is written into an attribute, so one that could close it is
       // refused rather than drawn
@@ -136,8 +148,14 @@ describe('validateStyle', () => {
       )
     }
     // only one leading # is dropped, and only at the front
-    rejects(() => validateStyle({ color: '##fff' }), `color ${MESSAGES.color}`)
-    rejects(() => validateStyle({ color: 'fff#' }), `color ${MESSAGES.color}`)
+    for (const color of [
+      // a second # is left behind, and is not hex
+      '##fff',
+      // a trailing # is not at the front
+      'fff#',
+    ]) {
+      rejects(() => validateStyle({ color }), `color ${MESSAGES.color}`, color)
+    }
   })
 
   test("takes 'none' as a background, and only as a background", () => {
@@ -161,14 +179,23 @@ describe('validateStyle', () => {
   })
 
   test('rejects a number outside its range, NaN included', () => {
-    const height = 'height must be a number between 12 and 64'
-    for (const value of [11, 65, Number.NaN]) {
-      rejects(() => validateStyle({ height: value }), height)
+    const HEIGHT_MESSAGE = 'height must be a number between 12 and 64'
+    for (const height of [
+      // one under the floor
+      11,
+      // one over the ceiling
+      65,
+      // the reading of text that is not a number
+      Number.NaN,
+      // a number still in its text, which only the query parser converts
+      '20',
+    ]) {
+      rejects(() => validateStyle({ height }), HEIGHT_MESSAGE, String(height))
     }
-    rejects(() => validateStyle({ height: '20' }), height)
     // the bounds themselves are allowed
-    assert.deepEqual(validateStyle({ height: 12 }), { height: 12 })
-    assert.deepEqual(validateStyle({ height: 64 }), { height: 64 })
+    for (const height of [12, 64]) {
+      assert.deepEqual(validateStyle({ height }), { height }, String(height))
+    }
     rejects(
       () => validateStyle({ radius: 33 }),
       'radius must be a number between 0 and 32'
@@ -207,10 +234,18 @@ describe('validateStyle', () => {
     )
     // a face the tables do not cover would be measured against the wrong
     // metrics, leaving the text wider or narrower than the pill drawn for it
-    for (const font of ['helvetica', 'Arial', '']) {
+    for (const font of [
+      // a family with no table
+      'helvetica',
+      // one that has a table, in the wrong case
+      'Arial',
+      // none at all
+      '',
+    ]) {
       rejects(
         () => validateStyle({ font }),
-        'font must be one of verdana, arial, times, courier'
+        'font must be one of verdana, arial, times, courier',
+        font
       )
     }
   })

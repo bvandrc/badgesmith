@@ -188,20 +188,48 @@ describe('renderBadge', () => {
     assert.equal(getDrawnHeight(half.y), getDrawnHeight(full.y) / 2)
   })
 
-  test('underline marks the text without costing width', () => {
+  test('underline draws a bar under each value, as long as the value', () => {
     const ITEMS = [
       { icon: 'star', value: '12' },
-      { icon: 'tag', value: 'v1' },
+      { value: 'v1.0' },
     ] satisfies BadgeItem[]
     const plain = renderBadge({ items: ITEMS })
     const lined = renderBadge({ items: ITEMS, underline: true })
+    const getBars = (svg: string) =>
+      [
+        ...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g),
+      ].map(([, x, y, width]) => ({
+        x: Number(x),
+        y: Number(y),
+        width: Number(width),
+      }))
+    const getTexts = (svg: string) =>
+      [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"/g)].map(([, x, y]) => ({
+        x: Number(x),
+        y: Number(y),
+      }))
 
-    // every value, not just the first
-    assert.equal(plain.match(/text-decoration/g), null)
-    assert.equal(lined.match(/text-decoration="underline"/g)?.length, 2)
+    // drawn, not left to the font's own placement, which sits tight under
+    // the letters
+    assert.equal(lined.match(/text-decoration/g), null)
+    const bars = getBars(lined)
+    const texts = getTexts(lined)
+    assert.equal(bars.length, 2, 'one bar for every value')
+    for (const [index, bar] of bars.entries()) {
+      // starts where its value does, and sits clear of the baseline
+      assert.equal(bar.x, texts[index].x)
+      assert.ok(bar.y > texts[index].y + 1, `bar at ${bar.y} hugs the text`)
+    }
 
-    // an underline does not change what a glyph advances by, so the badge
-    // measures the same — this is what makes the width table still right
+    // as long as the value measures, letter spacing included but not the gap
+    // after the last letter, so the line stops where the text does
+    const spaced = getBars(
+      renderBadge({ items: ITEMS, underline: true, letterSpacing: 2 })
+    )
+    // three gaps between the four characters of "v1.0"
+    assert.equal(round(spaced[1].width - bars[1].width), 6)
+
+    // still costs no width
     assert.equal(getWidth(lined), getWidth(plain))
   })
 
@@ -217,17 +245,15 @@ describe('renderBadge', () => {
     assert.equal(struck.match(/text-decoration="line-through"/g)?.length, 2)
     assert.equal(getWidth(struck), getWidth(plain))
 
-    // with an underline too, both lines are drawn: two attributes on one
-    // element would be invalid, and one replacing the other would drop a line
+    // with an underline too, both lines are drawn: the strikethrough by the
+    // font, the underline as its own bar
     const both = renderBadge({
       items: ITEMS,
       underline: true,
       strikethrough: true,
     })
-    assert.equal(
-      both.match(/text-decoration="underline line-through"/g)?.length,
-      2
-    )
+    assert.equal(both.match(/text-decoration="line-through"/g)?.length, 2)
+    assert.equal(both.match(/<rect /g)?.length, 3, 'background and two bars')
   })
 
   test('bold marks every value, and is measured against its own face', () => {

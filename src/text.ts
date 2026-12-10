@@ -76,6 +76,25 @@ export const maxFontSize = (
 }
 
 /**
+ * How thick an underline is, as a fraction of its font size.
+ *
+ * Arial's own underline is 0.073 of its size; the same figure for every face
+ * keeps an underlined badge looking alike whichever it is drawn in.
+ */
+export const UNDERLINE_THICKNESS = 0.07
+
+/**
+ * How far below the baseline an underline's top edge sits, as a fraction of
+ * the font size.
+ *
+ * Low enough that its bottom edge meets the deepest descender, which leaves a
+ * gap under the letters like the one GitHub gives its own links, and which
+ * costs no height: the box already has to hold that descender.
+ */
+export const underlineOffset = (font: BadgeFont) =>
+  METRICS[font].ink.below - UNDERLINE_THICKNESS
+
+/**
  * How far `letterSpacing` may tighten text, as a fraction of its font size.
  *
  * Every glyph in these faces advances by more than this — the narrowest, Times'

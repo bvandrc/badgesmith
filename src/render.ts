@@ -8,6 +8,8 @@ import {
   fontFamily,
   SEMIBOLD_STROKE,
   textWidth,
+  UNDERLINE_THICKNESS,
+  underlineOffset,
 } from './text.ts'
 
 /**
@@ -105,8 +107,8 @@ export type BadgeStyle = BadgeWeight & {
   /**
    * Draws a line under every value.
    *
-   * Costs nothing in width: an underline does not change what a glyph
-   * advances by, so the measured text is still the right size.
+   * Set a little below the letters, at the depth of their descenders, and
+   * exactly as long as the value. Costs nothing in width or height.
    *
    * @default false
    */
@@ -114,8 +116,8 @@ export type BadgeStyle = BadgeWeight & {
   /**
    * Draws a line through every value, as for something no longer on offer.
    *
-   * Costs nothing in width, for the same reason an underline does. Combines
-   * with `underline`, drawing both lines.
+   * Costs nothing in width, since a line does not change what a glyph
+   * advances by. Combines with `underline`, drawing both lines.
    *
    * @default false
    */
@@ -314,14 +316,9 @@ export const renderBadge = ({
     ) +
     itemGap * Math.max(measured.length - 1, 0)
 
-  // one attribute holds every line a value carries, so asking for both draws
-  // both rather than the later one replacing the earlier
-  const decorations = [
-    underline && 'underline',
-    strikethrough && 'line-through',
-  ].filter(Boolean)
-  const decoration =
-    decorations.length > 0 ? ` text-decoration="${decorations.join(' ')}"` : ''
+  // a strikethrough sits where the font puts it, through the middle of the
+  // letters; an underline is drawn separately below
+  const decoration = strikethrough ? ' text-decoration="line-through"' : ''
   // the outline reaches half its width past each end of a value, which the end
   // padding and the gaps either side absorb many times over, so it is not
   // measured; round joins keep sharp corners from spiking past the glyph
@@ -344,8 +341,14 @@ export const renderBadge = ({
       `<g fill="#${iconColor}" transform="translate(${round(at)} ${round((height - m.iconHeight) / 2)}) scale(${round(m.drawScale)})">${m.path}</g>`
     // only ever called for an item that has one; the fallback is for the
     // compiler, which cannot see that from here
+    // drawn rather than left to text-decoration, which puts the line where
+    // the font says — tight under the letters, with no attribute to move it —
+    // and runs it on through the gap letter-spacing leaves after the last one.
+    // It takes the fill alone, so a semibold outline does not thicken it
+    const underlineBar = (at: number) =>
+      `<rect x="${round(at)}" y="${round(baseline + underlineOffset(font) * fontSize)}" width="${round(m.valueWidth)}" height="${round(UNDERLINE_THICKNESS * fontSize)}" fill="#${textColor}"/>`
     const value = (at: number) =>
-      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>`
+      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>${underline ? underlineBar(at) : ''}`
 
     // either on its own is drawn where the pair would have started
     if (!m.path) {

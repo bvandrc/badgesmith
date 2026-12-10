@@ -261,7 +261,7 @@ describe('renderBadge', () => {
     // resolve to bold, since none of the families has a semibold face
     assert.equal(semi.match(/font-weight/g), null)
     assert.equal(
-      semi.match(/fill="#abc" stroke="#abc" stroke-width="0.34"/g)?.length,
+      semi.match(/fill="#abc" stroke="#abc" stroke-width="0.31"/g)?.length,
       2
     )
     // every glyph advances as the regular one does
@@ -269,7 +269,7 @@ describe('renderBadge', () => {
 
     // the outline follows the text's size, so it reads the same when larger
     const large = renderBadge({ items: ITEMS, semibold: true, fontSize: 22 })
-    assert.match(large, /stroke-width="0.69"/)
+    assert.match(large, /stroke-width="0.61"/)
   })
 
   test('font draws in that face, and measures against its own metrics', () => {

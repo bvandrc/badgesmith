@@ -55,12 +55,16 @@ export const EXAMPLES: readonly Example[] = [
     path: '/?items=issue-opened:12,issue-closed:340,git-merge:211,comment-discussion:58,people:23,heart:1k&radius=4',
   },
   {
-    title: 'Bold values, fully rounded',
-    path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10',
+    title: 'Regular weight, fully rounded',
+    path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&radius=10',
   },
   {
-    title: 'Semibold values, a step lighter than bold',
-    path: '/?items=package:badgesmith,versions:v1.2.0&color=0969da&iconColor=fff&semibold=true&radius=4',
+    title: 'Semibold: the same values a step heavier',
+    path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&semibold=true&radius=10',
+  },
+  {
+    title: 'Bold: heavier again',
+    path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10',
   },
   {
     title: 'Taller, as a pill',

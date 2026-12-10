@@ -88,20 +88,28 @@ https://badgesmith.bvandrc.workers.dev/?items=python:,postgresql:,docker:&color=
 https://badgesmith.bvandrc.workers.dev/?items=issue-opened:12,issue-closed:340,git-merge:211,comment-discussion:58,people:23,heart:1k&radius=4
 ```
 
-**Bold values, fully rounded**
+**Regular weight, fully rounded**
 
-<a href="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;bold=true&amp;radius=10"><img src="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;bold=true&amp;radius=10" alt="Bold values, fully rounded"/></a>
+<a href="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;radius=10"><img src="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;radius=10" alt="Regular weight, fully rounded"/></a>
+
+```
+https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&radius=10
+```
+
+**Semibold: the same values a step heavier**
+
+<a href="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;semibold=true&amp;radius=10"><img src="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;semibold=true&amp;radius=10" alt="Semibold: the same values a step heavier"/></a>
+
+```
+https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&semibold=true&radius=10
+```
+
+**Bold: heavier again**
+
+<a href="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;bold=true&amp;radius=10"><img src="https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&amp;color=bf3989&amp;iconColor=fff&amp;bold=true&amp;radius=10" alt="Bold: heavier again"/></a>
 
 ```
 https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10
-```
-
-**Semibold values, a step lighter than bold**
-
-<a href="https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&amp;color=0969da&amp;iconColor=fff&amp;semibold=true&amp;radius=4"><img src="https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&amp;color=0969da&amp;iconColor=fff&amp;semibold=true&amp;radius=4" alt="Semibold values, a step lighter than bold"/></a>
-
-```
-https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&color=0969da&iconColor=fff&semibold=true&radius=4
 ```
 
 **Taller, as a pill**

@@ -12,13 +12,7 @@ const codeBlock = (code: string, lang = '') =>
 /** One example: its title, the badge itself, and the URL to copy. */
 const exampleSection = (example: Example) => `**${example.title}**
 
-${render(
-  <ExampleBadge
-    origin={WORKER_ORIGIN}
-    title={example.title}
-    path={example.path}
-  />
-)}
+${render(<ExampleBadge origin={WORKER_ORIGIN} {...example} />)}
 
 ${codeBlock(`${WORKER_ORIGIN}${example.path}`)}`
 
@@ -29,9 +23,7 @@ export const readme = `<!-- GENERATED FILE — do not edit directly. Edit site/ 
 
 Renders several icon/value pairs as a **single** SVG badge, on demand.
 
-${render(
-  <ExampleBadge origin={WORKER_ORIGIN} title={HERO.title} path={HERO.path} />
-)}
+${render(<ExampleBadge origin={WORKER_ORIGIN} {...HERO} />)}
 
 ${codeBlock(`${WORKER_ORIGIN}${HERO.path}`)}
 

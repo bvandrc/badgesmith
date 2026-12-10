@@ -56,11 +56,7 @@ export const UsagePage = () => (
         {[HERO, ...EXAMPLES].map((example) => (
           <tr key={example.path}>
             <td>
-              <ExampleBadge
-                origin=""
-                title={example.title}
-                path={example.path}
-              />
+              <ExampleBadge origin="" {...example} />
             </td>
             <td>
               {example.title}

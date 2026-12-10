@@ -76,6 +76,15 @@ export const maxFontSize = (
 }
 
 /**
+ * How far `letterSpacing` may tighten text, as a fraction of its font size.
+ *
+ * Every glyph in these faces advances by more than this — the narrowest, Times'
+ * apostrophe, by 0.18 — so no glyph is pulled back past the one before it.
+ * Tighter than this, letters run into one another rather than reading closer.
+ */
+export const MIN_LETTER_SPACING = -0.1
+
+/**
  * How far an emoji advances, as a fraction of the font size.
  *
  * Every emoji advances the same: measured at 1.248 across flags, joined
@@ -127,21 +136,31 @@ const graphemes = (text: string) =>
  * `bold` measures against the bold face, whose glyphs advance further than
  * the regular one's — measuring a bold value against regular metrics would
  * leave it wider than the pill drawn for it.
+ *
+ * `letterSpacing` adds its px between each pair of graphemes, which is where
+ * the reader sees it. The one a browser also adds after the last grapheme is
+ * not counted, so the text measures to its ink and stays centred.
  */
 export const textWidth = (
   text: string,
   fontSize: number,
-  { font = 'verdana', bold = false }: { font?: BadgeFont; bold?: boolean } = {}
+  {
+    font = 'verdana',
+    bold = false,
+    letterSpacing = 0,
+  }: { font?: BadgeFont; bold?: boolean; letterSpacing?: number } = {}
 ) => {
   const widths = METRICS[font][bold ? 'bold' : 'normal']
+  const units = graphemes(text)
   return (
-    sumBy(graphemes(text), (grapheme) =>
+    sumBy(units, (grapheme) =>
       // the emoji figure is a fraction of the font size, so it is expressed
       // against the size this table was measured at and scaled with the rest
       isEmoji(grapheme)
         ? EMOJI_ADVANCE * widths.fontSize
         : (widths.chars[grapheme === NBSP ? ' ' : grapheme] ?? widths.fallback)
     ) *
-    (fontSize / widths.fontSize)
+      (fontSize / widths.fontSize) +
+    letterSpacing * Math.max(units.length - 1, 0)
   )
 }

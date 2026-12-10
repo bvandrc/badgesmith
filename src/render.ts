@@ -158,6 +158,16 @@ export type BadgeStyle = BadgeWeight & {
    */
   fontSize?: number
   /**
+   * Extra space between the letters of every value, in px.
+   *
+   * Measured into the pill, so the badge widens or narrows with it. Negative
+   * draws letters closer, down to a tenth of the font size, past which they
+   * would run into one another.
+   *
+   * @default 0
+   */
+  letterSpacing?: number
+  /**
    * Which face every value is drawn in.
    *
    * Only families a reader already has, since the proxy serving this SVG
@@ -187,6 +197,20 @@ export const contentsHeight = ({
   padY === undefined
     ? (height / BASE_HEIGHT) * BASE_PROPORTIONS.ICON_SIZE
     : height - 2 * padY
+
+/**
+ * The text size a badge is drawn at: `fontSize` if set, else the box's own.
+ *
+ * Lets a caller check a limit set by the text's size before handing over a
+ * style that leaves `fontSize` unset.
+ */
+export const effectiveFontSize = ({
+  fontSize,
+  ...box
+}: Pick<BadgeStyle, 'height' | 'padY' | 'fontSize'>) =>
+  fontSize ??
+  (contentsHeight(box) * BASE_PROPORTIONS.FONT_SIZE) /
+    BASE_PROPORTIONS.ICON_SIZE
 
 /**
  * Shields' flat-square proportions at `BASE_HEIGHT`.
@@ -235,6 +259,7 @@ export const renderBadge = ({
   semibold = false,
   font = 'verdana',
   fontSize: fontSizeOverride,
+  letterSpacing = 0,
 }: BadgeOptions) => {
   // Contents scale to the room padY leaves rather than to the box, so
   // trimming it grows them instead of cropping the pill. The two branches are
@@ -272,7 +297,7 @@ export const renderBadge = ({
       valueWidth:
         item.value === undefined
           ? 0
-          : textWidth(item.value, fontSize, { font, bold }),
+          : textWidth(item.value, fontSize, { font, bold, letterSpacing }),
     }
   })
 
@@ -306,6 +331,11 @@ export const renderBadge = ({
       ? ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`
       : ''
 
+  // left out at 0, so a badge that does not ask for it is byte for byte what
+  // it was before the option existed
+  const spacing =
+    letterSpacing === 0 ? '' : ` letter-spacing="${round(letterSpacing)}"`
+
   let x = endPad
   const parts: string[] = []
   const baseline = round((height + digitCapRatio(font) * fontSize) / 2)
@@ -315,7 +345,7 @@ export const renderBadge = ({
     // only ever called for an item that has one; the fallback is for the
     // compiler, which cannot see that from here
     const value = (at: number) =>
-      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${weight}${decoration}>${escapeText(m.value ?? '')}</text>`
+      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>`
 
     // either on its own is drawn where the pair would have started
     if (!m.path) {

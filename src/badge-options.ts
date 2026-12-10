@@ -20,10 +20,11 @@ import {
   type BadgeStyle,
   type BadgeWeight,
   contentsHeight,
+  effectiveFontSize,
   ICON_SIDES,
   TRANSPARENT,
 } from './render.ts'
-import { BADGE_FONTS, maxFontSize } from './text.ts'
+import { BADGE_FONTS, MIN_LETTER_SPACING, maxFontSize } from './text.ts'
 
 /**
  * Badge options that would draw something broken, clipped, or unbounded.
@@ -141,6 +142,9 @@ const styleSchema = zObject({
     zEnum(BADGE_FONTS, { error: `must be one of ${BADGE_FONTS.join(', ')}` })
   ),
   fontSize: zOptional(zBounded(4, 64)),
+  // how far it may tighten depends on the font size, checked below; this
+  // bounds how far it may spread, and keeps out what is not a number
+  letterSpacing: zOptional(zBounded(-6.4, 10)),
 })
 
 /**
@@ -183,6 +187,17 @@ export const validateStyle = (style: unknown): BadgeStyle => {
     if (fontSize > max) {
       throw new InvalidBadgeError(
         `fontSize must be at most ${Math.floor(max * 100) / 100} for ${font} in this box — raise height, or lower padY`
+      )
+    }
+  }
+  // pulled back further than its narrowest glyph advances, a letter would be
+  // drawn over the one before it, so the floor follows the text's size
+  const { letterSpacing } = parsed.data
+  if (letterSpacing !== undefined) {
+    const min = MIN_LETTER_SPACING * effectiveFontSize(parsed.data)
+    if (letterSpacing < min) {
+      throw new InvalidBadgeError(
+        `letterSpacing must be at least ${Math.ceil(min * 100) / 100} at this font size, or letters overlap`
       )
     }
   }

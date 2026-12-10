@@ -3,7 +3,7 @@
  *
  * Brand marks for languages and the tools built around them — what a project
  * is written in, built with, tested by, deployed on. Not the whole set: all
- * 3,467 of them come to 4.4MB of path data, where these are a few hundred KB,
+ * 3,477 of them come to 4.4MB of path data, where these are a few hundred KB,
  * and most of that catalogue is of no use to a badge about a repository.
  *
  * A slug an octicon already answers to is left out, since the two sets share

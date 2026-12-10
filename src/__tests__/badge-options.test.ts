@@ -52,10 +52,8 @@ describe('validateItems', () => {
 
   test('rejects an unknown icon', () => {
     for (const item of [
-      // beside a value
-      { icon: 'nope', value: '1' },
-      // an icon alone still has to be one
-      { icon: 'nope' },
+      { icon: 'nope', value: '1' }, // beside a value
+      { icon: 'nope' }, // an icon alone still has to be one
     ] satisfies BadgeItem[]) {
       rejects(
         () => validateItems([item]),
@@ -149,10 +147,8 @@ describe('validateStyle', () => {
     }
     // only one leading # is dropped, and only at the front
     for (const color of [
-      // a second # is left behind, and is not hex
-      '##fff',
-      // a trailing # is not at the front
-      'fff#',
+      '##fff', // a second # is left behind, and is not hex
+      'fff#', // a trailing # is not at the front
     ]) {
       rejects(() => validateStyle({ color }), `color ${MESSAGES.color}`, color)
     }
@@ -181,14 +177,10 @@ describe('validateStyle', () => {
   test('rejects a number outside its range, NaN included', () => {
     const HEIGHT_MESSAGE = 'height must be a number between 12 and 64'
     for (const height of [
-      // one under the floor
-      11,
-      // one over the ceiling
-      65,
-      // the reading of text that is not a number
-      Number.NaN,
-      // a number still in its text, which only the query parser converts
-      '20',
+      11, // one under the floor
+      65, // one over the ceiling
+      Number.NaN, // the reading of text that is not a number
+      '20', // a number still in its text, which only the query parser converts
     ]) {
       rejects(() => validateStyle({ height }), HEIGHT_MESSAGE, String(height))
     }
@@ -235,12 +227,9 @@ describe('validateStyle', () => {
     // a face the tables do not cover would be measured against the wrong
     // metrics, leaving the text wider or narrower than the pill drawn for it
     for (const font of [
-      // a family with no table
-      'helvetica',
-      // one that has a table, in the wrong case
-      'Arial',
-      // none at all
-      '',
+      'helvetica', // a family with no table
+      'Arial', // one that has a table, in the wrong case
+      '', // none at all
     ]) {
       rejects(
         () => validateStyle({ font }),

@@ -45,10 +45,8 @@ describe('parseItems', () => {
 
   test('items is required', () => {
     for (const raw of [
-      // the param left out
-      null,
-      // the param given with nothing in it
-      '',
+      null, // the param left out
+      '', // the param given with nothing in it
     ]) {
       rejects(() => parseItems(raw), 'items is required', String(raw))
     }
@@ -68,12 +66,9 @@ describe('parseItems', () => {
     // a trailing colon is an icon on its own, so what is left is a leading
     // one and a second one
     for (const raw of [
-      // a leading colon names no icon
-      ':12',
-      // a colon alone names neither an icon nor a value
-      ':',
-      // a second colon names nothing
-      'star:1:2',
+      ':12', // a leading colon names no icon
+      ':', // a colon alone names neither an icon nor a value
+      'star:1:2', // a second colon names nothing
     ]) {
       rejects(
         () => parseItems(raw),
@@ -114,12 +109,9 @@ describe('parseStyle', () => {
       { semibold: true, underline: false, strikethrough: true }
     )
     for (const raw of [
-      // there are no bare flags here, so a present-but-empty one is not true
-      'underline',
-      // only the words, not a number standing in for one
-      'underline=1',
-      // nor another word for true
-      'underline=yes',
+      'underline', // there are no bare flags here, so a present-but-empty one is not true
+      'underline=1', // only the words, not a number standing in for one
+      'underline=yes', // nor another word for true
     ]) {
       rejects(() => parse(raw), 'underline must be true or false', raw)
     }
@@ -131,10 +123,8 @@ describe('parseStyle', () => {
       iconScale: 0.7,
     })
     for (const raw of [
-      // not a number at all, which reads as NaN
-      'abc',
-      // an empty param, which reads as 0 and so falls outside the range too
-      '',
+      'abc', // not a number at all, which reads as NaN
+      '', // an empty param, which reads as 0 and so falls outside the range too
     ]) {
       rejects(
         () => parse(`height=${raw}`),

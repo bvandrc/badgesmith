@@ -10,16 +10,11 @@ describe('GITHUB_PROVIDER', () => {
 
   test('rejects a repo that is not owner/name, before reaching the API', async () => {
     for (const query of [
-      // no repo at all
-      '',
-      // present but empty
-      'repo=',
-      // an owner with no name
-      'repo=bvandrc',
-      // a path deeper than owner/name
-      'repo=a/b/c',
-      // a character no owner or repo name can hold
-      'repo=a b/c',
+      '', // no repo at all
+      'repo=', // present but empty
+      'repo=bvandrc', // an owner with no name
+      'repo=a/b/c', // a path deeper than owner/name
+      'repo=a b/c', // a character no owner or repo name can hold
     ]) {
       // substring, so rewording the example in the message does not break this
       await assert.rejects(

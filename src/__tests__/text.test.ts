@@ -10,12 +10,9 @@ describe('textWidth', () => {
     const plain = textWidth('🧪', FONT_SIZE)
     // each of these is one mark the reader sees
     for (const emoji of [
-      // a variation selector after the pictograph
-      '🖥️',
-      // a joined sequence of three code points
-      '👨‍💻',
-      // a flag, built from a pair of regional indicators
-      '🇺🇸',
+      '🖥️', // a variation selector after the pictograph
+      '👨‍💻', // a joined sequence of three code points
+      '🇺🇸', // a flag, built from a pair of regional indicators
     ]) {
       assert.equal(textWidth(emoji, FONT_SIZE), plain, emoji)
     }

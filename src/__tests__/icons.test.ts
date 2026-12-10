@@ -6,23 +6,17 @@ import { getIcon, hasIcon } from '../icons.ts'
 describe('hasIcon', () => {
   test('answers for octicons and the listed brand marks alike', () => {
     for (const slug of [
-      // a square octicon
-      'star',
-      // the octicons the github provider draws
-      'git-commit',
-      'git-pull-request',
-      // a wide octicon, at 49x16
-      'logo-github',
+      'star', // a square octicon
+      'git-commit', // one the github provider draws
+      'git-pull-request', // the other one it draws
+      'logo-github', // a wide octicon, at 49x16
     ]) {
       assert.ok(hasIcon(slug), slug)
     }
     for (const slug of [
-      // a language
-      'typescript',
-      // a framework
-      'react',
-      // one whose slug runs two words together
-      'cloudflareworkers',
+      'typescript', // a language
+      'react', // a framework
+      'cloudflareworkers', // one whose slug runs two words together
     ]) {
       assert.ok(hasIcon(slug), slug)
     }

@@ -251,7 +251,7 @@ describe('validateStyle', () => {
     rejects(
       () =>
         validateStyle({ height: 20, padY: 0, fontSize: 18, semibold: true }),
-      'fontSize must be at most 15.35 for verdana in this box — raise height, or lower padY'
+      'fontSize must be at most 15.44 for verdana in this box — raise height, or lower padY'
     )
   })
 })

@@ -101,8 +101,9 @@ export const UNDERLINE_THICKNESS = {
  * the font size.
  *
  * Low enough that its bottom edge meets the deepest descender, which leaves a
- * gap under the letters like the one GitHub gives its own links, and which
- * costs no height: the box already has to hold that descender.
+ * gap under the letters where the font's own underline sits too close to
+ * them, and which costs no height: the box already has to hold that
+ * descender.
  */
 export const underlineOffset = (font: BadgeFont, weight: TextWeight) =>
   METRICS[font].ink.below - UNDERLINE_THICKNESS[weight]

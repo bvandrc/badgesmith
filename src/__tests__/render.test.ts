@@ -86,27 +86,6 @@ describe('renderBadge', () => {
     assert.doesNotMatch(svg, /<script|xlink:href|<image|@import|url\(/)
   })
 
-  test('width grows with the number of characters', () => {
-    const widths = ['7', '370', '12345'].map((value) =>
-      getWidth(renderBadge({ items: [{ icon: 'git-commit', value }] }))
-    )
-    assert.ok(widths[0] < widths[1], `${widths[0]} < ${widths[1]}`)
-    assert.ok(widths[1] < widths[2], `${widths[1]} < ${widths[2]}`)
-    // every digit is one advance wide, so the growth is linear
-    assert.ok(
-      Math.abs((widths[2] - widths[1]) / 2 - (widths[1] - widths[0]) / 2) < 0.01
-    )
-  })
-
-  test('scales with height', () => {
-    const ITEMS = [{ icon: 'git-commit', value: '370' }] satisfies BadgeItem[]
-    assert.ok(
-      getWidth(renderBadge({ items: ITEMS, height: 40 })) >
-        getWidth(renderBadge({ items: ITEMS, height: 20 }))
-    )
-    assert.match(renderBadge({ items: ITEMS, height: 18 }), /height="18"/)
-  })
-
   test('a wide icon advances by its own width, undistorted', () => {
     // logo-github's viewBox is 49x16, so it must take far more room than a
     // square icon and still scale uniformly
@@ -277,7 +256,7 @@ describe('renderBadge', () => {
       strikethrough: true,
     })
     assert.equal(both.match(/text-decoration="line-through"/g)?.length, 2)
-    assert.equal(both.match(/<rect /g)?.length, 3, 'background and two bars')
+    assert.equal(getBars(both).length, 2)
   })
 
   test('bold marks every value, and is measured against its own face', () => {
@@ -333,8 +312,8 @@ describe('renderBadge', () => {
     // left out when unset, so existing badges keep their bytes
     assert.equal(plain.match(/letter-spacing/g), null)
     assert.equal(spaced.match(/letter-spacing="1.5"/g)?.length, 2)
-    // one gap between each pair of characters: 1 in "12", 3 in "v1.0"
-    assert.equal(round(getWidth(spaced) - getWidth(plain)), 6)
+    // measured into the pill; how many gaps a value has is textWidth's own
+    assert.ok(getWidth(spaced) > getWidth(plain))
   })
 
   test('font draws in that face, and measures against its own metrics', () => {

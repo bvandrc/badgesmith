@@ -111,6 +111,19 @@ export const TEST_FIXTURE_INPUTS = {
     bold: true,
     underline: true,
   },
+  // a step lighter than bold: the regular face outlined in its own colour,
+  // measured against the regular metrics since that is how it advances
+  semibold: {
+    items: [{ icon: 'git-commit', value: '370' }, { value: 'react-toolkit' }],
+    semibold: true,
+  },
+  // the outline scales with the text, so a larger size draws a thicker one
+  'font-arial-semibold': {
+    items: [{ value: 'Bike Ride Tracker' }],
+    height: 28,
+    font: 'arial',
+    semibold: true,
+  },
   // another face entirely: its own advance widths set the pill's width and
   // its own cap height sets the baseline, so this pins both
   'font-arial': {

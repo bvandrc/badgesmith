@@ -96,6 +96,14 @@ https://badgesmith.bvandrc.workers.dev/?items=issue-opened:12,issue-closed:340,g
 https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10
 ```
 
+**Semibold values, a step lighter than bold**
+
+<a href="https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&amp;color=0969da&amp;iconColor=fff&amp;semibold=true&amp;radius=4"><img src="https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&amp;color=0969da&amp;iconColor=fff&amp;semibold=true&amp;radius=4" alt="Semibold values, a step lighter than bold"/></a>
+
+```
+https://badgesmith.bvandrc.workers.dev/?items=package:badgesmith,versions:v1.2.0&color=0969da&iconColor=fff&semibold=true&radius=4
+```
+
 **Taller, as a pill**
 
 <a href="https://badgesmith.bvandrc.workers.dev/?items=logo-github:49,tag:v2.1.0&amp;height=28&amp;radius=14"><img src="https://badgesmith.bvandrc.workers.dev/?items=logo-github:49,tag:v2.1.0&amp;height=28&amp;radius=14" alt="Taller, as a pill"/></a>
@@ -189,6 +197,7 @@ Opening the root with no query returns an HTML page of the same examples as abov
 | `iconSide` | `left` | `left` or `right`; which side of its value each icon sits on |
 | `iconScale` | `1` | 0.25–1; how large each icon is against its value |
 | `bold` | `false` | `true` or `false`; draws every value in the bold face |
+| `semibold` | `false` | `true` or `false`; draws every value between regular and bold; not with `bold` |
 | `underline` | `false` | `true` or `false`; draws a line under every value |
 | `strikethrough` | `false` | `true` or `false`; draws a line through every value |
 | `radius` | `0` | corner radius; `0` matches shields' flat-square |
@@ -196,6 +205,8 @@ Opening the root with no query returns an HTML page of the same examples as abov
 | `fontSize` | from the box | text size in px, independent of `height` |
 
 `bold=true` draws the values in Verdana's bold face, measured against that face's own metrics — its glyphs advance further than the regular one's, so measuring bold text against regular widths would leave it wider than the pill drawn for it.
+
+`semibold=true` draws the values a step lighter than bold. None of the fonts has a semibold face a reader can be relied on to have — asking for one gets bold — so this outlines the regular face in the text's own colour instead. It costs no width, since every glyph still advances as the regular one does, and it cannot be combined with `bold`.
 
 `underline=true` draws a line under every value, which costs no width: an underline does not change what a glyph advances by, so the measured text stays the right size. It is a presentation attribute rather than CSS, so GitHub's image proxy serves it intact.
 

@@ -239,6 +239,29 @@ describe('renderBadge', () => {
     )
   })
 
+  test('semibold outlines every value in its own colour, at no width', () => {
+    const items = [
+      { icon: 'star', value: '12' },
+      { icon: 'tag', value: 'v1' },
+    ]
+    const plain = renderBadge({ items })
+    const semi = renderBadge({ items, semibold: true, textColor: 'abc' })
+
+    // the regular face thickened, not a font-weight a reader's system would
+    // resolve to bold, since none of the families has a semibold face
+    assert.equal(semi.match(/font-weight/g), null)
+    assert.equal(
+      semi.match(/fill="#abc" stroke="#abc" stroke-width="0.25"/g)?.length,
+      2
+    )
+    // every glyph advances as the regular one does
+    assert.equal(widthOf(semi), widthOf(plain))
+
+    // the outline follows the text's size, so it reads the same when larger
+    const large = renderBadge({ items, semibold: true, fontSize: 22 })
+    assert.match(large, /stroke-width="0.5"/)
+  })
+
   test('font draws in that face, and measures against its own metrics', () => {
     const items = [{ value: 'react-toolkit' }]
     const verdana = renderBadge({ items })

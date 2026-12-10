@@ -129,6 +129,7 @@ const styleSchema = zObject({
   // that it would run past the badge and be cut off by its edges
   iconScale: zOptional(zBounded(0.25, 1)),
   bold: zOptional(zFlag),
+  semibold: zOptional(zFlag),
   underline: zOptional(zFlag),
   strikethrough: zOptional(zFlag),
   iconSide: zOptional(
@@ -163,12 +164,17 @@ export const validateStyle = (style: unknown): BadgeStyle => {
       `padY must be under half of height (${height / 2})`
     )
   }
+  const { bold, semibold } = parsed.data
+  // a value is drawn in one weight, and neither flag can say which should win
+  if (bold && semibold) {
+    throw new InvalidBadgeError('bold and semibold cannot both be true')
+  }
   const { fontSize, font = 'verdana' } = parsed.data
   // text larger than its box would be cut off by the badge's own edges, so it
   // is refused rather than drawn clipped. What fits depends on the face and on
   // the room the padding leaves, neither of which one field can see.
   if (fontSize !== undefined) {
-    const max = maxFontSize(font, contentsHeight(parsed.data))
+    const max = maxFontSize(font, contentsHeight(parsed.data), { semibold })
     if (fontSize > max) {
       throw new InvalidBadgeError(
         `fontSize must be at most ${Math.floor(max * 100) / 100} for ${font} in this box — raise height, or lower padY`

@@ -59,6 +59,10 @@ export const EXAMPLES: readonly Example[] = [
     path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10',
   },
   {
+    title: 'Semibold values, a step lighter than bold',
+    path: '/?items=package:badgesmith,versions:v1.2.0&color=0969da&iconColor=fff&semibold=true&radius=4',
+  },
+  {
     title: 'Taller, as a pill',
     path: '/?items=logo-github:49,tag:v2.1.0&height=28&radius=14',
   },

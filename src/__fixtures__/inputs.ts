@@ -100,8 +100,7 @@ export const TEST_FIXTURE_INPUTS = {
     items: [{ icon: 'file-directory', value: 'repo' }],
     strikethrough: true,
   },
-  // both lines at once, which share one attribute rather than one replacing
-  // the other
+  // both lines at once: the font's strikethrough and the drawn underline
   'underlined-struck': {
     items: [{ value: 'react-toolkit' }],
     underline: true,

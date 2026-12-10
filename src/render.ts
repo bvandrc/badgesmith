@@ -7,7 +7,10 @@ import {
   digitCapRatio,
   fontFamily,
   SEMIBOLD_STROKE,
+  type TextWeight,
   textWidth,
+  UNDERLINE_THICKNESS,
+  underlineOffset,
 } from './text.ts'
 
 /**
@@ -61,6 +64,10 @@ export type BadgeWeight = MergeExclusive<
   }
 >
 
+/** The one weight a badge's flags ask for, as the text helpers take it. */
+export const textWeight = ({ bold, semibold }: BadgeWeight): TextWeight =>
+  bold ? 'bold' : semibold ? 'semibold' : 'regular'
+
 /** How the pill looks, independent of what it holds. */
 export type BadgeStyle = BadgeWeight & {
   /**
@@ -105,8 +112,8 @@ export type BadgeStyle = BadgeWeight & {
   /**
    * Draws a line under every value.
    *
-   * Costs nothing in width: an underline does not change what a glyph
-   * advances by, so the measured text is still the right size.
+   * Set a little below the letters, at the depth of their descenders, and
+   * exactly as long as the value. Costs nothing in width or height.
    *
    * @default false
    */
@@ -114,8 +121,8 @@ export type BadgeStyle = BadgeWeight & {
   /**
    * Draws a line through every value, as for something no longer on offer.
    *
-   * Costs nothing in width, for the same reason an underline does. Combines
-   * with `underline`, drawing both lines.
+   * Costs nothing in width, since a line does not change what a glyph
+   * advances by. Combines with `underline`, drawing both lines.
    *
    * @default false
    */
@@ -255,11 +262,11 @@ export const renderBadge = ({
   iconScale = 1,
   underline = false,
   strikethrough = false,
-  bold = false,
-  semibold = false,
   font = 'verdana',
   fontSize: fontSizeOverride,
   letterSpacing = 0,
+  // kept together, since the type admits one of the two at most
+  ...weightFlags
 }: BadgeOptions) => {
   // Contents scale to the room padY leaves rather than to the box, so
   // trimming it grows them instead of cropping the pill. The two branches are
@@ -280,6 +287,7 @@ export const renderBadge = ({
   // only the text is decoupled: the icons, the end padding, and the gaps still
   // follow the box, so a badge keeps the proportions of the ones beside it
   const fontSize = fontSizeOverride ?? scaledFontSize
+  const weight = textWeight(weightFlags)
 
   const measured = items.map((item) => {
     const icon = item.icon === undefined ? undefined : getIcon(item.icon)
@@ -297,7 +305,7 @@ export const renderBadge = ({
       valueWidth:
         item.value === undefined
           ? 0
-          : textWidth(item.value, fontSize, { font, bold, letterSpacing }),
+          : textWidth(item.value, fontSize, { font, weight, letterSpacing }),
     }
   })
 
@@ -314,22 +322,18 @@ export const renderBadge = ({
     ) +
     itemGap * Math.max(measured.length - 1, 0)
 
-  // one attribute holds every line a value carries, so asking for both draws
-  // both rather than the later one replacing the earlier
-  const decorations = [
-    underline && 'underline',
-    strikethrough && 'line-through',
-  ].filter(Boolean)
-  const decoration =
-    decorations.length > 0 ? ` text-decoration="${decorations.join(' ')}"` : ''
+  // a strikethrough sits where the font puts it, through the middle of the
+  // letters; an underline is drawn separately below
+  const decoration = strikethrough ? ' text-decoration="line-through"' : ''
   // the outline reaches half its width past each end of a value, which the end
   // padding and the gaps either side absorb many times over, so it is not
   // measured; round joins keep sharp corners from spiking past the glyph
-  const weight = bold
-    ? ' font-weight="bold"'
-    : semibold
-      ? ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`
-      : ''
+  const weightAttributes = {
+    regular: '',
+    semibold: ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`,
+    bold: ' font-weight="bold"',
+  } satisfies Record<TextWeight, string>
+  const weightAttribute = weightAttributes[weight]
 
   // left out at 0, so a badge that does not ask for it is byte for byte what
   // it was before the option existed
@@ -339,13 +343,24 @@ export const renderBadge = ({
   let x = endPad
   const parts: string[] = []
   const baseline = round((height + digitCapRatio(font) * fontSize) / 2)
+
+  // drawn rather than left to text-decoration, which puts the line where the
+  // font says — tight under the letters, with no attribute to move it — and
+  // runs it on through the gap letter-spacing leaves after the last one. It
+  // thickens with the letters it sits under, and takes the fill alone, so a
+  // semibold outline does not thicken it further. Only its x and width
+  // change from one value to the next
+  const underlineY = round(baseline + underlineOffset(font, weight) * fontSize)
+  const underlineHeight = round(UNDERLINE_THICKNESS[weight] * fontSize)
   for (const m of measured) {
     const icon = (at: number) =>
       `<g fill="#${iconColor}" transform="translate(${round(at)} ${round((height - m.iconHeight) / 2)}) scale(${round(m.drawScale)})">${m.path}</g>`
+    const underlineBar = (at: number) =>
+      `<rect x="${round(at)}" y="${underlineY}" width="${round(m.valueWidth)}" height="${underlineHeight}" fill="#${textColor}"/>`
     // only ever called for an item that has one; the fallback is for the
     // compiler, which cannot see that from here
     const value = (at: number) =>
-      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>`
+      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weightAttribute}${decoration}>${escapeText(m.value ?? '')}</text>${underline ? underlineBar(at) : ''}`
 
     // either on its own is drawn where the pair would have started
     if (!m.path) {

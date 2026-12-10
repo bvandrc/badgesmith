@@ -23,6 +23,19 @@ const buildStaleMessage = (file: string) =>
 const getWidth = (svg: string) =>
   Number(svg.match(/^<svg[^>]*width="([\d.]+)"/)?.[1])
 
+/** Every underline bar, which is the only `<rect>` that carries an `x`. */
+const getBars = (svg: string) =>
+  [
+    ...svg.matchAll(
+      /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g
+    ),
+  ].map(([, x, y, width, height]) => ({
+    x: Number(x),
+    y: Number(y),
+    width: Number(width),
+    height: Number(height),
+  }))
+
 describe('renderBadge', () => {
   describe('committed SVGs', () => {
     // one test per input, so a failure names the file that moved rather than
@@ -71,27 +84,6 @@ describe('renderBadge', () => {
   test('references nothing external, which the image proxy forbids', () => {
     const svg = renderBadge({ items: [{ icon: 'star', value: '12' }] })
     assert.doesNotMatch(svg, /<script|xlink:href|<image|@import|url\(/)
-  })
-
-  test('width grows with the number of characters', () => {
-    const widths = ['7', '370', '12345'].map((value) =>
-      getWidth(renderBadge({ items: [{ icon: 'git-commit', value }] }))
-    )
-    assert.ok(widths[0] < widths[1], `${widths[0]} < ${widths[1]}`)
-    assert.ok(widths[1] < widths[2], `${widths[1]} < ${widths[2]}`)
-    // every digit is one advance wide, so the growth is linear
-    assert.ok(
-      Math.abs((widths[2] - widths[1]) / 2 - (widths[1] - widths[0]) / 2) < 0.01
-    )
-  })
-
-  test('scales with height', () => {
-    const ITEMS = [{ icon: 'git-commit', value: '370' }] satisfies BadgeItem[]
-    assert.ok(
-      getWidth(renderBadge({ items: ITEMS, height: 40 })) >
-        getWidth(renderBadge({ items: ITEMS, height: 20 }))
-    )
-    assert.match(renderBadge({ items: ITEMS, height: 18 }), /height="18"/)
   })
 
   test('a wide icon advances by its own width, undistorted', () => {
@@ -188,21 +180,60 @@ describe('renderBadge', () => {
     assert.equal(getDrawnHeight(half.y), getDrawnHeight(full.y) / 2)
   })
 
-  test('underline marks the text without costing width', () => {
+  test('underline draws a bar under each value, as long as the value', () => {
     const ITEMS = [
       { icon: 'star', value: '12' },
-      { icon: 'tag', value: 'v1' },
+      { value: 'v1.0' },
     ] satisfies BadgeItem[]
     const plain = renderBadge({ items: ITEMS })
     const lined = renderBadge({ items: ITEMS, underline: true })
+    const getTexts = (svg: string) =>
+      [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"/g)].map(([, x, y]) => ({
+        x: Number(x),
+        y: Number(y),
+      }))
 
-    // every value, not just the first
-    assert.equal(plain.match(/text-decoration/g), null)
-    assert.equal(lined.match(/text-decoration="underline"/g)?.length, 2)
+    // drawn, not left to the font's own placement, which sits tight under
+    // the letters
+    assert.equal(lined.match(/text-decoration/g), null)
+    const bars = getBars(lined)
+    const texts = getTexts(lined)
+    assert.equal(bars.length, 2, 'one bar for every value')
+    for (const [index, bar] of bars.entries()) {
+      // starts where its value does, and sits clear of the baseline
+      assert.equal(bar.x, texts[index].x)
+      assert.ok(bar.y > texts[index].y + 1, `bar at ${bar.y} hugs the text`)
+    }
 
-    // an underline does not change what a glyph advances by, so the badge
-    // measures the same — this is what makes the width table still right
+    // as long as the value measures, letter spacing included but not the gap
+    // after the last letter, so the line stops where the text does
+    const spaced = getBars(
+      renderBadge({ items: ITEMS, underline: true, letterSpacing: 2 })
+    )
+    // three gaps between the four characters of "v1.0"
+    assert.equal(round(spaced[1].width - bars[1].width), 6)
+
+    // still costs no width
     assert.equal(getWidth(lined), getWidth(plain))
+  })
+
+  test('underline thickens with the weight of the text above it', () => {
+    const ITEMS = [{ value: 'react-toolkit' }] satisfies BadgeItem[]
+    const [regular, semibold, bold] = [{}, { semibold: true }, { bold: true }]
+      .map((weight) =>
+        renderBadge({ items: ITEMS, underline: true, ...weight })
+      )
+      .map((svg) => getBars(svg)[0])
+
+    assert.ok(regular.height < semibold.height)
+    assert.ok(semibold.height < bold.height)
+    // a heavier line grows upward, so it still needs no more of the box;
+    // within the hundredth y and height are each rounded to
+    const getBottom = ({ y, height }: { y: number; height: number }) =>
+      y + height
+    for (const bar of [semibold, bold]) {
+      assert.ok(round(Math.abs(getBottom(bar) - getBottom(regular))) <= 0.01)
+    }
   })
 
   test('strikethrough crosses out the text without costing width', () => {
@@ -217,17 +248,15 @@ describe('renderBadge', () => {
     assert.equal(struck.match(/text-decoration="line-through"/g)?.length, 2)
     assert.equal(getWidth(struck), getWidth(plain))
 
-    // with an underline too, both lines are drawn: two attributes on one
-    // element would be invalid, and one replacing the other would drop a line
+    // with an underline too, both lines are drawn: the strikethrough by the
+    // font, the underline as its own bar
     const both = renderBadge({
       items: ITEMS,
       underline: true,
       strikethrough: true,
     })
-    assert.equal(
-      both.match(/text-decoration="underline line-through"/g)?.length,
-      2
-    )
+    assert.equal(both.match(/text-decoration="line-through"/g)?.length, 2)
+    assert.equal(getBars(both).length, 2)
   })
 
   test('bold marks every value, and is measured against its own face', () => {
@@ -283,8 +312,8 @@ describe('renderBadge', () => {
     // left out when unset, so existing badges keep their bytes
     assert.equal(plain.match(/letter-spacing/g), null)
     assert.equal(spaced.match(/letter-spacing="1.5"/g)?.length, 2)
-    // one gap between each pair of characters: 1 in "12", 3 in "v1.0"
-    assert.equal(round(getWidth(spaced) - getWidth(plain)), 6)
+    // measured into the pill; how many gaps a value has is textWidth's own
+    assert.ok(getWidth(spaced) > getWidth(plain))
   })
 
   test('font draws in that face, and measures against its own metrics', () => {

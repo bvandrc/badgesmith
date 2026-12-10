@@ -55,25 +55,58 @@ const INK_SAFETY = 0.95
 export const SEMIBOLD_STROKE = 1 / 36
 
 /**
+ * How heavily a value is drawn: what it is measured against, how far its ink
+ * reaches, and how thick its underline is.
+ */
+export type TextWeight = 'regular' | 'semibold' | 'bold'
+
+/**
  * The largest font size that fits `contentsHeight` without the box cutting it.
  *
- * `semibold` allows for the outline, which reaches past the ink at both ends.
+ * A `semibold` weight allows for the outline, which reaches past the ink at
+ * both ends.
  */
 export const maxFontSize = (
   font: BadgeFont,
   contentsHeight: number,
-  { semibold = false }: { semibold?: boolean } = {}
+  weight: TextWeight = 'regular'
 ) => {
   // text is centred on its cap height, so the baseline sits `capRatio / 2`
   // below the middle. What reaches past the edges from there is the ink above
   // and below that baseline, and whichever end runs out first sets the limit.
   const { capRatio, ink } = METRICS[font]
   // the outline is centred on each glyph's edge, so half of it lies outside
-  const outline = semibold ? SEMIBOLD_STROKE / 2 : 0
+  const outline = weight === 'semibold' ? SEMIBOLD_STROKE / 2 : 0
   const overTop = 2 * (ink.above + outline) - capRatio
   const underBottom = capRatio + 2 * (ink.below + outline)
   return (contentsHeight / Math.max(overTop, underBottom)) * INK_SAFETY
 }
+
+/**
+ * How thick an underline is at each weight, as a fraction of the font size.
+ *
+ * Regular is near Arial's own underline and bold near its bold face's, the
+ * same figures in every face so an underlined badge looks alike whichever it
+ * is drawn in. Semibold sits halfway, as its outline puts its strokes about
+ * halfway between the two faces'.
+ */
+export const UNDERLINE_THICKNESS = {
+  regular: 0.07,
+  semibold: 0.0875,
+  bold: 0.105,
+} as const satisfies Record<TextWeight, number>
+
+/**
+ * How far below the baseline an underline's top edge sits, as a fraction of
+ * the font size.
+ *
+ * Low enough that its bottom edge meets the deepest descender, which leaves a
+ * gap under the letters where the font's own underline sits too close to
+ * them, and which costs no height: the box already has to hold that
+ * descender.
+ */
+export const underlineOffset = (font: BadgeFont, weight: TextWeight) =>
+  METRICS[font].ink.below - UNDERLINE_THICKNESS[weight]
 
 /**
  * How far `letterSpacing` may tighten text, as a fraction of its font size.
@@ -133,9 +166,10 @@ const graphemes = (text: string) =>
  * emoji carrying a variation selector would otherwise be measured twice, and
  * a flag or a joined sequence several times over.
  *
- * `bold` measures against the bold face, whose glyphs advance further than
- * the regular one's — measuring a bold value against regular metrics would
- * leave it wider than the pill drawn for it.
+ * A `bold` weight measures against the bold face, whose glyphs advance
+ * further than the regular one's — measuring a bold value against regular
+ * metrics would leave it wider than the pill drawn for it. Semibold measures
+ * as regular, since it is that face outlined.
  *
  * `letterSpacing` adds its px between each pair of graphemes, which is where
  * the reader sees it. The one a browser also adds after the last grapheme is
@@ -146,11 +180,12 @@ export const textWidth = (
   fontSize: number,
   {
     font = 'verdana',
-    bold = false,
+    weight = 'regular',
     letterSpacing = 0,
-  }: { font?: BadgeFont; bold?: boolean; letterSpacing?: number } = {}
+  }: { font?: BadgeFont; weight?: TextWeight; letterSpacing?: number } = {}
 ) => {
-  const widths = METRICS[font][bold ? 'bold' : 'normal']
+  // semibold is the regular face outlined, so it advances as regular does
+  const widths = METRICS[font][weight === 'bold' ? 'bold' : 'normal']
   const units = graphemes(text)
   return (
     sumBy(units, (grapheme) =>

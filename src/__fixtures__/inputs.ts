@@ -126,6 +126,12 @@ export const TEST_FIXTURE_INPUTS = {
     font: 'arial',
     semibold: true,
   },
+  // spaced letters, measured into the pill: one gap between each pair of
+  // characters, so the text stays centred rather than trailing a gap
+  'letter-spacing': {
+    items: [{ icon: 'git-commit', value: '370' }, { value: 'react-toolkit' }],
+    letterSpacing: 1.5,
+  },
   // another face entirely: its own advance widths set the pill's width and
   // its own cap height sets the baseline, so this pins both
   'font-arial': {

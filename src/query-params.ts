@@ -101,6 +101,7 @@ const styleParamsSchema = zObject({
   radius: zOptional(zNumberParam),
   font: zOptional(zString()),
   fontSize: zOptional(zNumberParam),
+  letterSpacing: zOptional(zNumberParam),
 })
 
 /** Reads the shared appearance params. Throws `BadRequestError` if one is invalid. */

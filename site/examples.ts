@@ -67,6 +67,10 @@ export const EXAMPLES: readonly Example[] = [
     path: '/?items=flame:hot,zap:fast,rocket:shipped&color=bf3989&iconColor=fff&bold=true&radius=10',
   },
   {
+    title: 'Spaced letters, as capitals often want',
+    path: '/?items=rocket:SHIPPED,tag:V2.1.0&letterSpacing=3',
+  },
+  {
     title: 'Taller, as a pill',
     path: '/?items=logo-github:49,tag:v2.1.0&height=28&radius=14',
   },

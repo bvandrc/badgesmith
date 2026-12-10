@@ -94,6 +94,8 @@ describe('parseStyle', () => {
       height: 40,
       radius: 6,
     })
+    // a number may be negative, which only letterSpacing allows
+    assert.deepEqual(parse('letterSpacing=-0.5'), { letterSpacing: -0.5 })
     // a route's own params are not the style schema's business
     assert.deepEqual(parse('items=star:1&repo=a/b&color=fff'), { color: 'fff' })
   })

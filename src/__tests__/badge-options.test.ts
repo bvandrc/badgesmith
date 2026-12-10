@@ -278,6 +278,32 @@ describe('validateStyle', () => {
       'fontSize must be at most 15.48 for verdana in this box — raise height, or lower padY'
     )
   })
+
+  test('lets letterSpacing tighten text only so far as its size allows', () => {
+    // a tenth of the size the box sets, 11px by default
+    assert.deepEqual(validateStyle({ letterSpacing: -1.1 }), {
+      letterSpacing: -1.1,
+    })
+    rejects(
+      () => validateStyle({ letterSpacing: -1.2 }),
+      'letterSpacing must be at least -1.1 at this font size, or letters overlap'
+    )
+    // larger text can be pulled tighter before its letters meet
+    assert.deepEqual(
+      validateStyle({
+        height: 30,
+        padY: 0,
+        font: 'arial',
+        fontSize: 24,
+        letterSpacing: -2.4,
+      }),
+      { height: 30, padY: 0, font: 'arial', fontSize: 24, letterSpacing: -2.4 }
+    )
+    rejects(
+      () => validateStyle({ letterSpacing: 11 }),
+      'letterSpacing must be a number between -6.4 and 10'
+    )
+  })
 })
 
 describe('validateBadgeOptions', () => {

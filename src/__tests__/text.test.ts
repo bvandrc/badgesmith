@@ -52,6 +52,19 @@ describe('textWidth', () => {
     )
   })
 
+  test('letterSpacing adds one gap between each pair of graphemes', () => {
+    const plain = textWidth('ab🧪', FONT_SIZE)
+    // three marks the reader sees, so two gaps between them; the one a
+    // browser adds after the last is not ink, and would push the text off centre
+    assert.equal(textWidth('ab🧪', FONT_SIZE, { letterSpacing: 2 }), plain + 4)
+    assert.equal(textWidth('ab🧪', FONT_SIZE, { letterSpacing: -1 }), plain - 2)
+    // a single mark has no gap to widen
+    assert.equal(
+      textWidth('a', FONT_SIZE, { letterSpacing: 5 }),
+      textWidth('a', FONT_SIZE)
+    )
+  })
+
   test('still measures ASCII from the table', () => {
     // the glyphs are not all one width, which a fallback for everything
     // would have made them

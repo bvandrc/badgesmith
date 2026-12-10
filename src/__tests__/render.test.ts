@@ -272,6 +272,21 @@ describe('renderBadge', () => {
     assert.match(large, /stroke-width="0.61"/)
   })
 
+  test('letterSpacing spaces every value, and widens the pill to match', () => {
+    const ITEMS = [
+      { icon: 'star', value: '12' },
+      { value: 'v1.0' },
+    ] satisfies BadgeItem[]
+    const plain = renderBadge({ items: ITEMS })
+    const spaced = renderBadge({ items: ITEMS, letterSpacing: 1.5 })
+
+    // left out when unset, so existing badges keep their bytes
+    assert.equal(plain.match(/letter-spacing/g), null)
+    assert.equal(spaced.match(/letter-spacing="1.5"/g)?.length, 2)
+    // one gap between each pair of characters: 1 in "12", 3 in "v1.0"
+    assert.equal(round(getWidth(spaced) - getWidth(plain)), 6)
+  })
+
   test('font draws in that face, and measures against its own metrics', () => {
     const ITEMS = [{ value: 'react-toolkit' }] satisfies BadgeItem[]
     const verdana = renderBadge({ items: ITEMS })

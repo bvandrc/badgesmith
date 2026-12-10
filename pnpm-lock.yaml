@@ -38,6 +38,9 @@ importers:
       simple-icons:
         specifier: ^16
         version: 16.36.0
+      ts-extras:
+        specifier: ^2
+        version: 2.0.0
       tsdown:
         specifier: ^0.23
         version: 0.23.5(tsx@4.23.15)(typescript@7.0.2)
@@ -1002,6 +1005,10 @@ packages:
   tinyps@0.5.1:
     resolution: {integrity: sha512-B6Ykif5HflC3AdDkS4Zst/2muYVfeXoVMy+KorqH80s/1x4vunIORpNySH681X7fjj+dFM9MDKD6/Hsccjb87Q==}
 
+  ts-extras@2.0.0:
+    resolution: {integrity: sha512-6Od/iEjnYLACBp0IwwMZHew1vO5/fB7DuCFsBO88mGc71Qh05nlH2gFPNytBKFlbCg7RAdShRtVcXnQpgeFFZQ==}
+    engines: {node: '>=22'}
+
   tsdown@0.23.5:
     resolution: {integrity: sha512-nD6Dvg2oEPBaU1T/78TkAelU9ycYT7QosVOjDxpKI9I3LSnu7saBvL3u+urLSb4cwioqzqxeqGEjtKwc9TnOpQ==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
@@ -1772,6 +1779,10 @@ snapshots:
       picomatch: 4.0.7
 
   tinyps@0.5.1: {}
+
+  ts-extras@2.0.0:
+    dependencies:
+      type-fest: 5.10.0
 
   tsdown@0.23.5(tsx@4.23.15)(typescript@7.0.2):
     dependencies:

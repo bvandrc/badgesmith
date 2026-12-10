@@ -14,10 +14,10 @@ describe('fetch', () => {
       { waitUntil: () => undefined }
     )
 
-  const typeOf = (response: Response) =>
+  const getContentType = (response: Response) =>
     response.headers.get(HEADERS.CONTENT_TYPE)
 
-  const maxAge = (response: Response) =>
+  const getMaxAge = (response: Response) =>
     Number(
       response.headers.get(HEADERS.CACHE_CONTROL)?.match(/max-age=(\d+)/)?.[1]
     )
@@ -25,7 +25,7 @@ describe('fetch', () => {
   test('serves the landing page on a bare root', async () => {
     const response = await get('/')
     assert.equal(response.status, 200)
-    assert.equal(typeOf(response), CONTENT_TYPES.HTML)
+    assert.equal(getContentType(response), CONTENT_TYPES.HTML)
     assert.match(await response.text(), /^<!doctype html>/)
   })
 
@@ -48,7 +48,7 @@ describe('fetch', () => {
     for (const src of srcs.filter((path) => path.startsWith('/?'))) {
       const response = await get(src)
       assert.equal(response.status, 200, src)
-      assert.equal(typeOf(response), CONTENT_TYPES.SVG, src)
+      assert.equal(getContentType(response), CONTENT_TYPES.SVG, src)
     }
   })
 
@@ -69,7 +69,7 @@ describe('fetch', () => {
   test('serves a badge once the root is given a query', async () => {
     const response = await get('/?items=star:12')
     assert.equal(response.status, 200)
-    assert.equal(typeOf(response), CONTENT_TYPES.SVG)
+    assert.equal(getContentType(response), CONTENT_TYPES.SVG)
     assert.match(await response.text(), /^<svg /)
   })
 
@@ -79,15 +79,15 @@ describe('fetch', () => {
     // like the request succeeded
     const response = await get('/?color=fff')
     assert.equal(response.status, 400)
-    assert.equal(typeOf(response), CONTENT_TYPES.PLAIN_TEXT)
+    assert.equal(getContentType(response), CONTENT_TYPES.PLAIN_TEXT)
     assert.match(await response.text(), /items is required/)
   })
 
   test('caches the page for less time than a badge', async () => {
     // a badge's values live in its URL, so it can be cached hard; the page's
     // URL is fixed while its content changes on deploy
-    const page = maxAge(await get('/'))
-    const badge = maxAge(await get('/?items=star:12'))
+    const page = getMaxAge(await get('/'))
+    const badge = getMaxAge(await get('/?items=star:12'))
     assert.ok(page < badge, `page ${page} should be under badge ${badge}`)
     assert.equal(badge, 604_800)
   })
@@ -95,6 +95,6 @@ describe('fetch', () => {
   test('anything else is a 404', async () => {
     const response = await get('/nope')
     assert.equal(response.status, 404)
-    assert.equal(typeOf(response), CONTENT_TYPES.PLAIN_TEXT)
+    assert.equal(getContentType(response), CONTENT_TYPES.PLAIN_TEXT)
   })
 })

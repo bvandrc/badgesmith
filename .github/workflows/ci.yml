@@ -70,7 +70,7 @@ jobs:
       # fork the same as here.
       - name: Check every route end to end
         run: |
-          npx wrangler dev --port 8787 --local > /tmp/wrangler-dev.log 2>&1 &
+          pnpm exec wrangler dev --port 8787 --local > /tmp/wrangler-dev.log 2>&1 &
           for _ in $(seq 1 60); do
             if curl -sSf --max-time 2 'http://127.0.0.1:8787/?items=star:1' > /dev/null 2>&1; then
               ready=1

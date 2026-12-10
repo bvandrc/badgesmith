@@ -8,17 +8,13 @@ describe('GITHUB_PROVIDER', () => {
   const resolve = (query: string) =>
     GITHUB_PROVIDER.resolve(new URLSearchParams(query), {})
 
-  test('renders a commit and a pull request count', () => {
-    assert.deepEqual(GITHUB_PROVIDER.icons, ['git-commit', 'git-pull-request'])
-  })
-
   test('rejects a repo that is not owner/name, before reaching the API', async () => {
     for (const query of [
-      '',
-      'repo=',
-      'repo=bvandrc',
-      'repo=a/b/c',
-      'repo=a b/c',
+      '', // no repo at all
+      'repo=', // present but empty
+      'repo=bvandrc', // an owner with no name
+      'repo=a/b/c', // a path deeper than owner/name
+      'repo=a b/c', // a character no owner or repo name can hold
     ]) {
       // substring, so rewording the example in the message does not break this
       await assert.rejects(

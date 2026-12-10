@@ -2,7 +2,7 @@
  * Hits a deployed worker and checks its responses against the fixtures.
  *
  * The fixtures are what `render.test.ts` already pins, so this asserts the
- * deployed route reaches the same bytes through URL parsing, headers and the
+ * deployed route reaches the same bytes through URL parsing, headers, and the
  * network — the parts a unit test cannot reach.
  *
  * Hits the deployment below unless BASE_URL names another origin, so
@@ -95,7 +95,7 @@ for (const { name, options, file } of pinned) {
 }
 
 // a bare root is the usage page, not an error — the distinction the route
-// turns on, and the reason 'missing items' above carries a query
+// turns on, and the reason 'missing items' below carries a query
 {
   const res = await fetch(`${base}/`)
   const body = await res.text()

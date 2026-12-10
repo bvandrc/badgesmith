@@ -15,8 +15,10 @@ export const SAMPLE_INPUT = {
 
 /**
  * What each fixture SVG under this folder was rendered from, keyed by its
- * filename. `SAMPLE_INPUT` is not among them: it has its own file at the
- * repository root, pinned by its own test.
+ * filename.
+ *
+ * `SAMPLE_INPUT` is not among them: it has its own file at the repository
+ * root, pinned by its own test.
  *
  * `scripts/generate-svg.ts` writes one file per entry and `render.test.ts`
  * compares against them, so the two cannot disagree about what is pinned. Add
@@ -34,8 +36,8 @@ export const TEST_FIXTURE_INPUTS = {
   },
   // the full style surface in one go. The colors are deliberately chromatic
   // and differently ordered — every channel differs within each one, and the
-  // three run mid/low/high, high/mid/low and low/mid/high — so a swapped or
-  // reversed channel would change these bytes. White, black and grey would
+  // three run mid/low/high, high/mid/low, and low/mid/high — so a swapped or
+  // reversed channel would change these bytes. White, black, and grey would
   // hide it. One 6-digit and two 3-digit, to cover both hex lengths.
   styled: {
     items: [
@@ -180,7 +182,7 @@ export const TEST_FIXTURE_INPUTS = {
   'escaped-value': {
     items: [{ icon: 'tag', value: '<b>&"' }],
   },
-  // the widest thing the route will accept: six items, 12-character values
+  // the most items the route will accept, each a different width
   'six-items': {
     items: [
       { icon: 'git-commit', value: '999999999999' },

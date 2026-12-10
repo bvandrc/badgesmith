@@ -57,9 +57,6 @@ export const SEMIBOLD_STROKE = 1 / 32
 /**
  * The largest font size that fits `contentsHeight` without the box cutting it.
  *
- * Text is centred on its cap height, so the baseline sits `capRatio / 2` below
- * the middle. What reaches past the edges from there is the ink above and
- * below that baseline, and whichever end runs out first sets the limit.
  * `semibold` allows for the outline, which reaches past the ink at both ends.
  */
 export const maxFontSize = (
@@ -67,6 +64,9 @@ export const maxFontSize = (
   contentsHeight: number,
   { semibold = false }: { semibold?: boolean } = {}
 ) => {
+  // text is centred on its cap height, so the baseline sits `capRatio / 2`
+  // below the middle. What reaches past the edges from there is the ink above
+  // and below that baseline, and whichever end runs out first sets the limit.
   const { capRatio, ink } = METRICS[font]
   // the outline is centred on each glyph's edge, so half of it lies outside
   const outline = semibold ? SEMIBOLD_STROKE / 2 : 0
@@ -90,13 +90,10 @@ export const maxFontSize = (
  */
 const EMOJI_ADVANCE = 1.3
 
-/**
- * Whether a grapheme is drawn from the reader's emoji font.
- *
- * Regional indicators are the flags, which are not pictographic themselves —
- * a flag is a pair of them, which the segmenter has already joined up.
- */
+/** Whether a grapheme is drawn from the reader's emoji font. */
 const isEmoji = (grapheme: string) =>
+  // regional indicators are the flags, which are not pictographic themselves —
+  // a flag is a pair of them, which the segmenter has already joined up
   /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(grapheme)
 
 /**

@@ -21,8 +21,9 @@ import { openSync } from 'fontkit'
 
 const OUT = 'src/generated/text-widths.ts'
 
-// printable ASCII; a badge value is 32 characters at most, so anything beyond
-// this is rare enough to take the conservative fallback below
+// printable ASCII; anything beyond it is rare enough in a badge to take the
+// conservative fallback below, and emoji and the non-breaking space are
+// measured by `textWidth` itself
 const FIRST = 0x20
 const LAST = 0x7e
 
@@ -44,13 +45,10 @@ type Source = {
 // font files — everything else
 // ******************************************************************************
 
-/**
- * The font file backing a family and style, or throws naming what to install.
- *
- * Asks fontconfig first, which is what resolves the substitutions a reader's
- * browser will make anyway, and falls back to the paths macOS keeps them at.
- */
+/** The font file backing a family and style, or throws naming what to install. */
 const findFont = (family: string, style: string) => {
+  // fontconfig first, which is what resolves the substitutions a reader's
+  // browser will make anyway, then the paths macOS keeps them at
   try {
     const path = execFileSync(
       'fc-match',

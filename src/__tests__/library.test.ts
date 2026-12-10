@@ -23,4 +23,12 @@ describe('renderBadge', () => {
       drawBadge({ ...SAMPLE_INPUT, color: '2f363d' })
     )
   })
+
+  test('refuses both weights, in its types and at runtime', () => {
+    assert.throws(
+      // @ts-expect-error the weights are exclusive in the type; plain JS can still pass both
+      () => renderBadge({ ...SAMPLE_INPUT, bold: true, semibold: true }),
+      InvalidBadgeError
+    )
+  })
 })

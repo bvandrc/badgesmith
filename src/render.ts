@@ -1,7 +1,14 @@
 import { mapValues, sumBy } from 'es-toolkit'
+import type { MergeExclusive } from 'type-fest'
 
 import { getIcon } from './icons.ts'
-import { type BadgeFont, digitCapRatio, fontFamily, textWidth } from './text.ts'
+import {
+  type BadgeFont,
+  digitCapRatio,
+  fontFamily,
+  SEMIBOLD_STROKE,
+  textWidth,
+} from './text.ts'
 
 /**
  * One thing the badge holds: an icon and its value, or either on its own.
@@ -22,8 +29,40 @@ export type IconSide = (typeof ICON_SIDES)[number]
 /** The `color` that draws no background at all, letting the page show through. */
 export const TRANSPARENT = 'none'
 
+/**
+ * Which weight every value is drawn in: `bold` or `semibold`, never both.
+ *
+ * Exclusive in the type, so a caller asking for both is a compile error
+ * rather than only the `InvalidBadgeError` a plain-JS caller still meets.
+ */
+export type BadgeWeight = MergeExclusive<
+  {
+    /**
+     * Draws every value in the bold face.
+     *
+     * Measured against its own metrics, so the pill is the width the heavier
+     * glyphs actually need.
+     *
+     * @default false
+     */
+    bold?: boolean
+  },
+  {
+    /**
+     * Draws every value a step heavier than regular, and lighter than `bold`.
+     *
+     * None of the fonts has a semibold face of its own, so this outlines the
+     * regular one in the text's own colour. It costs no width, since each glyph
+     * still advances as the regular one does. Cannot be combined with `bold`.
+     *
+     * @default false
+     */
+    semibold?: boolean
+  }
+>
+
 /** How the pill looks, independent of what it holds. */
-export type BadgeStyle = {
+export type BadgeStyle = BadgeWeight & {
   /**
    * Pill background, hex without the leading '#', or `TRANSPARENT` for none.
    *
@@ -63,15 +102,6 @@ export type BadgeStyle = {
    * @default 15% of `height` — the shields proportion, 3px at the default
    */
   padY?: number
-  /**
-   * Draws every value in the bold face.
-   *
-   * Measured against its own metrics, so the pill is the width the heavier
-   * glyphs actually need.
-   *
-   * @default false
-   */
-  bold?: boolean
   /**
    * Draws a line under every value.
    *
@@ -202,6 +232,7 @@ export const renderBadge = ({
   underline = false,
   strikethrough = false,
   bold = false,
+  semibold = false,
   font = 'verdana',
   fontSize: fontSizeOverride,
 }: BadgeOptions) => {
@@ -266,6 +297,14 @@ export const renderBadge = ({
   ].filter(Boolean)
   const decoration =
     decorations.length > 0 ? ` text-decoration="${decorations.join(' ')}"` : ''
+  // the outline reaches half its width past each end of a value, which the end
+  // padding and the gaps either side absorb many times over, so it is not
+  // measured; round joins keep sharp corners from spiking past the glyph
+  const weight = bold
+    ? ' font-weight="bold"'
+    : semibold
+      ? ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`
+      : ''
 
   let x = endPad
   const parts: string[] = []
@@ -276,7 +315,7 @@ export const renderBadge = ({
     // only ever called for an item that has one; the fallback is for the
     // compiler, which cannot see that from here
     const value = (at: number) =>
-      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${bold ? ' font-weight="bold"' : ''}${decoration}>${escapeText(m.value ?? '')}</text>`
+      `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${weight}${decoration}>${escapeText(m.value ?? '')}</text>`
 
     // either on its own is drawn where the pair would have started
     if (!m.path) {

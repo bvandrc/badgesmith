@@ -219,6 +219,19 @@ describe('validateStyle', () => {
     rejects(() => validateStyle({ bold: 'true' }), 'bold must be true or false')
   })
 
+  test('takes one weight, refusing bold and semibold together', () => {
+    // a flag left false asks for no weight, so it is dropped rather than
+    // handed on beside the one that is set
+    assert.deepEqual(validateStyle({ semibold: true, bold: false }), {
+      semibold: true,
+    })
+    assert.deepEqual(validateStyle({ bold: false, semibold: false }), {})
+    rejects(
+      () => validateStyle({ bold: true, semibold: true }),
+      'bold and semibold cannot both be true'
+    )
+  })
+
   test('refuses text its box would cut off', () => {
     assert.deepEqual(
       validateStyle({ height: 30, padY: 0, font: 'arial', fontSize: 24 }),
@@ -233,6 +246,12 @@ describe('validateStyle', () => {
     rejects(
       () => validateStyle({ height: 20, padY: 0, fontSize: 18 }),
       'fontSize must be at most 15.84 for verdana in this box — raise height, or lower padY'
+    )
+    // a semibold outline reaches past the ink, so it leaves less room
+    rejects(
+      () =>
+        validateStyle({ height: 20, padY: 0, fontSize: 18, semibold: true }),
+      'fontSize must be at most 15.44 for verdana in this box — raise height, or lower padY'
     )
   })
 })

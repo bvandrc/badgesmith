@@ -328,9 +328,6 @@ export const renderBadge = ({
       ? ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`
       : ''
 
-  // an underline thickens with the letters it sits under
-  const textWeight = bold ? 'bold' : semibold ? 'semibold' : 'regular'
-
   // left out at 0, so a badge that does not ask for it is byte for byte what
   // it was before the option existed
   const spacing =
@@ -339,17 +336,25 @@ export const renderBadge = ({
   let x = endPad
   const parts: string[] = []
   const baseline = round((height + digitCapRatio(font) * fontSize) / 2)
+
+  // drawn rather than left to text-decoration, which puts the line where the
+  // font says — tight under the letters, with no attribute to move it — and
+  // runs it on through the gap letter-spacing leaves after the last one. It
+  // thickens with the letters it sits under, and takes the fill alone, so a
+  // semibold outline does not thicken it further. Only its x and width
+  // change from one value to the next
+  const textWeight = bold ? 'bold' : semibold ? 'semibold' : 'regular'
+  const underlineY = round(
+    baseline + underlineOffset(font, textWeight) * fontSize
+  )
+  const underlineHeight = round(UNDERLINE_THICKNESS[textWeight] * fontSize)
   for (const m of measured) {
     const icon = (at: number) =>
       `<g fill="#${iconColor}" transform="translate(${round(at)} ${round((height - m.iconHeight) / 2)}) scale(${round(m.drawScale)})">${m.path}</g>`
+    const underlineBar = (at: number) =>
+      `<rect x="${round(at)}" y="${underlineY}" width="${round(m.valueWidth)}" height="${underlineHeight}" fill="#${textColor}"/>`
     // only ever called for an item that has one; the fallback is for the
     // compiler, which cannot see that from here
-    // drawn rather than left to text-decoration, which puts the line where
-    // the font says — tight under the letters, with no attribute to move it —
-    // and runs it on through the gap letter-spacing leaves after the last one.
-    // It takes the fill alone, so a semibold outline does not thicken it
-    const underlineBar = (at: number) =>
-      `<rect x="${round(at)}" y="${round(baseline + underlineOffset(font, textWeight) * fontSize)}" width="${round(m.valueWidth)}" height="${round(UNDERLINE_THICKNESS[textWeight] * fontSize)}" fill="#${textColor}"/>`
     const value = (at: number) =>
       `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>${underline ? underlineBar(at) : ''}`
 

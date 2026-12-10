@@ -23,6 +23,19 @@ const buildStaleMessage = (file: string) =>
 const getWidth = (svg: string) =>
   Number(svg.match(/^<svg[^>]*width="([\d.]+)"/)?.[1])
 
+/** Every underline bar, which is the only `<rect>` that carries an `x`. */
+const getBars = (svg: string) =>
+  [
+    ...svg.matchAll(
+      /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g
+    ),
+  ].map(([, x, y, width, height]) => ({
+    x: Number(x),
+    y: Number(y),
+    width: Number(width),
+    height: Number(height),
+  }))
+
 describe('renderBadge', () => {
   describe('committed SVGs', () => {
     // one test per input, so a failure names the file that moved rather than
@@ -195,14 +208,6 @@ describe('renderBadge', () => {
     ] satisfies BadgeItem[]
     const plain = renderBadge({ items: ITEMS })
     const lined = renderBadge({ items: ITEMS, underline: true })
-    const getBars = (svg: string) =>
-      [
-        ...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g),
-      ].map(([, x, y, width]) => ({
-        x: Number(x),
-        y: Number(y),
-        width: Number(width),
-      }))
     const getTexts = (svg: string) =>
       [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"/g)].map(([, x, y]) => ({
         x: Number(x),
@@ -235,33 +240,20 @@ describe('renderBadge', () => {
 
   test('underline thickens with the weight of the text above it', () => {
     const ITEMS = [{ value: 'react-toolkit' }] satisfies BadgeItem[]
-    const getThickness = (svg: string) =>
-      Number(
-        svg.match(
-          /<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"/
-        )?.[1]
+    const [regular, semibold, bold] = [{}, { semibold: true }, { bold: true }]
+      .map((weight) =>
+        renderBadge({ items: ITEMS, underline: true, ...weight })
       )
-    const getBottom = (svg: string) => {
-      const [, y, height] =
-        svg.match(
-          /<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/
-        ) ?? []
-      return round(Number(y) + Number(height))
-    }
-    const regular = renderBadge({ items: ITEMS, underline: true })
-    const semibold = renderBadge({
-      items: ITEMS,
-      underline: true,
-      semibold: true,
-    })
-    const bold = renderBadge({ items: ITEMS, underline: true, bold: true })
+      .map((svg) => getBars(svg)[0])
 
-    assert.ok(getThickness(regular) < getThickness(semibold))
-    assert.ok(getThickness(semibold) < getThickness(bold))
+    assert.ok(regular.height < semibold.height)
+    assert.ok(semibold.height < bold.height)
     // a heavier line grows upward, so it still needs no more of the box;
-    // within the hundredth each figure is rounded to
-    for (const svg of [semibold, bold]) {
-      assert.ok(round(Math.abs(getBottom(svg) - getBottom(regular))) <= 0.01)
+    // within the hundredth y and height are each rounded to
+    const getBottom = ({ y, height }: { y: number; height: number }) =>
+      y + height
+    for (const bar of [semibold, bold]) {
+      assert.ok(round(Math.abs(getBottom(bar) - getBottom(regular))) <= 0.01)
     }
   })
 

@@ -23,6 +23,7 @@ import {
   effectiveFontSize,
   ICON_SIDES,
   TRANSPARENT,
+  textWeight,
 } from './render.ts'
 import { BADGE_FONTS, MIN_LETTER_SPACING, maxFontSize } from './text.ts'
 
@@ -183,7 +184,11 @@ export const validateStyle = (style: unknown): BadgeStyle => {
   // is refused rather than drawn clipped. What fits depends on the face and on
   // the room the padding leaves, neither of which one field can see.
   if (fontSize !== undefined) {
-    const max = maxFontSize(font, contentsHeight(parsed.data), { semibold })
+    const max = maxFontSize(
+      font,
+      contentsHeight(parsed.data),
+      textWeight({ bold, semibold })
+    )
     if (fontSize > max) {
       throw new InvalidBadgeError(
         `fontSize must be at most ${Math.floor(max * 100) / 100} for ${font} in this box — raise height, or lower padY`

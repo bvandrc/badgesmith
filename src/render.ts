@@ -328,6 +328,9 @@ export const renderBadge = ({
       ? ` stroke="#${textColor}" stroke-width="${round(fontSize * SEMIBOLD_STROKE)}" stroke-linejoin="round"`
       : ''
 
+  // an underline thickens with the letters it sits under
+  const textWeight = bold ? 'bold' : semibold ? 'semibold' : 'regular'
+
   // left out at 0, so a badge that does not ask for it is byte for byte what
   // it was before the option existed
   const spacing =
@@ -346,7 +349,7 @@ export const renderBadge = ({
     // and runs it on through the gap letter-spacing leaves after the last one.
     // It takes the fill alone, so a semibold outline does not thicken it
     const underlineBar = (at: number) =>
-      `<rect x="${round(at)}" y="${round(baseline + underlineOffset(font) * fontSize)}" width="${round(m.valueWidth)}" height="${round(UNDERLINE_THICKNESS * fontSize)}" fill="#${textColor}"/>`
+      `<rect x="${round(at)}" y="${round(baseline + underlineOffset(font, textWeight) * fontSize)}" width="${round(m.valueWidth)}" height="${round(UNDERLINE_THICKNESS[textWeight] * fontSize)}" fill="#${textColor}"/>`
     const value = (at: number) =>
       `<text x="${round(at)}" y="${baseline}" font-family="${fontFamily(font)}" font-size="${round(fontSize)}" fill="#${textColor}"${spacing}${weight}${decoration}>${escapeText(m.value ?? '')}</text>${underline ? underlineBar(at) : ''}`
 

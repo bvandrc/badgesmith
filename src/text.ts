@@ -75,13 +75,22 @@ export const maxFontSize = (
   return (contentsHeight / Math.max(overTop, underBottom)) * INK_SAFETY
 }
 
+/** How heavily a value is drawn, which its underline follows. */
+export type TextWeight = 'regular' | 'semibold' | 'bold'
+
 /**
- * How thick an underline is, as a fraction of its font size.
+ * How thick an underline is at each weight, as a fraction of the font size.
  *
- * Arial's own underline is 0.073 of its size; the same figure for every face
- * keeps an underlined badge looking alike whichever it is drawn in.
+ * Regular is near Arial's own underline and bold near its bold face's, the
+ * same figures in every face so an underlined badge looks alike whichever it
+ * is drawn in. Semibold sits halfway, as its outline puts its strokes about
+ * halfway between the two faces'.
  */
-export const UNDERLINE_THICKNESS = 0.07
+export const UNDERLINE_THICKNESS = {
+  regular: 0.07,
+  semibold: 0.0875,
+  bold: 0.105,
+} as const satisfies Record<TextWeight, number>
 
 /**
  * How far below the baseline an underline's top edge sits, as a fraction of
@@ -91,8 +100,8 @@ export const UNDERLINE_THICKNESS = 0.07
  * gap under the letters like the one GitHub gives its own links, and which
  * costs no height: the box already has to hold that descender.
  */
-export const underlineOffset = (font: BadgeFont) =>
-  METRICS[font].ink.below - UNDERLINE_THICKNESS
+export const underlineOffset = (font: BadgeFont, weight: TextWeight) =>
+  METRICS[font].ink.below - UNDERLINE_THICKNESS[weight]
 
 /**
  * How far `letterSpacing` may tighten text, as a fraction of its font size.

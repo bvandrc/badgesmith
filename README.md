@@ -225,7 +225,7 @@ Opening the root with no query returns an HTML page of the same examples as abov
 
 `semibold=true` draws the values a step lighter than bold. None of the fonts has a semibold face a reader can be relied on to have — asking for one gets bold — so this outlines the regular face in the text's own colour instead. It costs no width, since every glyph still advances as the regular one does, and it cannot be combined with `bold`.
 
-`underline=true` draws a line under every value, set a little below the letters at the depth of their descenders, like GitHub's own links, and exactly as long as the value. It costs no width and no height: the box already holds those descenders.
+`underline=true` draws a line under every value, set a little below the letters at the depth of their descenders, like GitHub's own links, exactly as long as the value, and heavier with `bold` or `semibold`. It costs no width and no height: the box already holds those descenders.
 
 `strikethrough=true` draws a line through every value instead, at the same cost: none. With `underline=true` as well, both lines are drawn.
 

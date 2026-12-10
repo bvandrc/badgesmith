@@ -233,6 +233,38 @@ describe('renderBadge', () => {
     assert.equal(getWidth(lined), getWidth(plain))
   })
 
+  test('underline thickens with the weight of the text above it', () => {
+    const ITEMS = [{ value: 'react-toolkit' }] satisfies BadgeItem[]
+    const getThickness = (svg: string) =>
+      Number(
+        svg.match(
+          /<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"/
+        )?.[1]
+      )
+    const getBottom = (svg: string) => {
+      const [, y, height] =
+        svg.match(
+          /<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/
+        ) ?? []
+      return round(Number(y) + Number(height))
+    }
+    const regular = renderBadge({ items: ITEMS, underline: true })
+    const semibold = renderBadge({
+      items: ITEMS,
+      underline: true,
+      semibold: true,
+    })
+    const bold = renderBadge({ items: ITEMS, underline: true, bold: true })
+
+    assert.ok(getThickness(regular) < getThickness(semibold))
+    assert.ok(getThickness(semibold) < getThickness(bold))
+    // a heavier line grows upward, so it still needs no more of the box;
+    // within the hundredth each figure is rounded to
+    for (const svg of [semibold, bold]) {
+      assert.ok(round(Math.abs(getBottom(svg) - getBottom(regular))) <= 0.01)
+    }
+  })
+
   test('strikethrough crosses out the text without costing width', () => {
     const ITEMS = [
       { icon: 'star', value: '12' },

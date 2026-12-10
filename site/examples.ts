@@ -68,7 +68,7 @@ export const EXAMPLES: readonly Example[] = [
   },
   {
     title: 'Spaced letters, as capitals often want',
-    path: '/?items=rocket:SHIPPED,tag:V2.1.0&letterSpacing=1.5',
+    path: '/?items=rocket:SHIPPED,tag:V2.1.0&letterSpacing=3',
   },
   {
     title: 'Taller, as a pill',

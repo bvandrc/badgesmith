@@ -114,10 +114,10 @@ https://badgesmith.bvandrc.workers.dev/?items=flame:hot,zap:fast,rocket:shipped&
 
 **Spaced letters, as capitals often want**
 
-<a href="https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&amp;letterSpacing=1.5"><img src="https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&amp;letterSpacing=1.5" alt="Spaced letters, as capitals often want"/></a>
+<a href="https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&amp;letterSpacing=3"><img src="https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&amp;letterSpacing=3" alt="Spaced letters, as capitals often want"/></a>
 
 ```
-https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&letterSpacing=1.5
+https://badgesmith.bvandrc.workers.dev/?items=rocket:SHIPPED,tag:V2.1.0&letterSpacing=3
 ```
 
 **Taller, as a pill**

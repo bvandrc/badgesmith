@@ -220,10 +220,12 @@ describe('validateStyle', () => {
   })
 
   test('takes one weight, refusing bold and semibold together', () => {
+    // a flag left false asks for no weight, so it is dropped rather than
+    // handed on beside the one that is set
     assert.deepEqual(validateStyle({ semibold: true, bold: false }), {
       semibold: true,
-      bold: false,
     })
+    assert.deepEqual(validateStyle({ bold: false, semibold: false }), {})
     rejects(
       () => validateStyle({ bold: true, semibold: true }),
       'bold and semibold cannot both be true'

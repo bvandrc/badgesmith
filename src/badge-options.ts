@@ -18,6 +18,7 @@ import {
   type BadgeItem,
   type BadgeOptions,
   type BadgeStyle,
+  type BadgeWeight,
   contentsHeight,
   ICON_SIDES,
   TRANSPARENT,
@@ -146,8 +147,9 @@ const styleSchema = zObject({
  * Checks a badge's style. Throws `InvalidBadgeError` if an option is invalid.
  *
  * Takes `unknown`, since what it is for is a value nothing has checked yet.
- * Returns the style with a leading '#' dropped from each color and unknown keys
- * removed, which is what the renderer should be given.
+ * Returns the style with a leading '#' dropped from each color, unknown keys
+ * removed, and a weight flag left false dropped, which is what the renderer
+ * should be given.
  */
 export const validateStyle = (style: unknown): BadgeStyle => {
   const parsed = styleSchema.safeParse(style)
@@ -164,11 +166,14 @@ export const validateStyle = (style: unknown): BadgeStyle => {
       `padY must be under half of height (${height / 2})`
     )
   }
-  const { bold, semibold } = parsed.data
+  const { bold, semibold, ...rest } = parsed.data
   // a value is drawn in one weight, and neither flag can say which should win
   if (bold && semibold) {
     throw new InvalidBadgeError('bold and semibold cannot both be true')
   }
+  // the type admits one weight at most, and a flag left false asks for none,
+  // so only the one that is set is kept
+  const weight: BadgeWeight = semibold ? { semibold } : bold ? { bold } : {}
   const { fontSize, font = 'verdana' } = parsed.data
   // text larger than its box would be cut off by the badge's own edges, so it
   // is refused rather than drawn clipped. What fits depends on the face and on
@@ -181,7 +186,7 @@ export const validateStyle = (style: unknown): BadgeStyle => {
       )
     }
   }
-  return parsed.data
+  return { ...rest, ...weight }
 }
 
 /** Checks a badge's items and style together, as `renderBadge` takes them. */

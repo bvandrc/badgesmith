@@ -1,4 +1,5 @@
 import { mapValues, sumBy } from 'es-toolkit'
+import type { MergeExclusive } from 'type-fest'
 
 import { getIcon } from './icons.ts'
 import {
@@ -28,8 +29,40 @@ export type IconSide = (typeof ICON_SIDES)[number]
 /** The `color` that draws no background at all, letting the page show through. */
 export const TRANSPARENT = 'none'
 
+/**
+ * Which weight every value is drawn in: `bold` or `semibold`, never both.
+ *
+ * Exclusive in the type, so a caller asking for both is a compile error
+ * rather than only the `InvalidBadgeError` a plain-JS caller still meets.
+ */
+export type BadgeWeight = MergeExclusive<
+  {
+    /**
+     * Draws every value in the bold face.
+     *
+     * Measured against its own metrics, so the pill is the width the heavier
+     * glyphs actually need.
+     *
+     * @default false
+     */
+    bold?: boolean
+  },
+  {
+    /**
+     * Draws every value a step heavier than regular, and lighter than `bold`.
+     *
+     * None of the fonts has a semibold face of its own, so this outlines the
+     * regular one in the text's own colour. It costs no width, since each glyph
+     * still advances as the regular one does. Cannot be combined with `bold`.
+     *
+     * @default false
+     */
+    semibold?: boolean
+  }
+>
+
 /** How the pill looks, independent of what it holds. */
-export type BadgeStyle = {
+export type BadgeStyle = BadgeWeight & {
   /**
    * Pill background, hex without the leading '#', or `TRANSPARENT` for none.
    *
@@ -69,25 +102,6 @@ export type BadgeStyle = {
    * @default 15% of `height` — the shields proportion, 3px at the default
    */
   padY?: number
-  /**
-   * Draws every value in the bold face.
-   *
-   * Measured against its own metrics, so the pill is the width the heavier
-   * glyphs actually need.
-   *
-   * @default false
-   */
-  bold?: boolean
-  /**
-   * Draws every value a step heavier than regular, and lighter than `bold`.
-   *
-   * None of the fonts has a semibold face of its own, so this outlines the
-   * regular one in the text's own colour. It costs no width, since each glyph
-   * still advances as the regular one does. Cannot be combined with `bold`.
-   *
-   * @default false
-   */
-  semibold?: boolean
   /**
    * Draws a line under every value.
    *

@@ -52,7 +52,7 @@ const INK_SAFETY = 0.95
  * still advances exactly as the regular one does — about 0.4px at the
  * default 11px.
  */
-export const SEMIBOLD_STROKE = 1 / 28
+export const SEMIBOLD_STROKE = 1 / 26
 
 /**
  * The largest font size that fits `contentsHeight` without the box cutting it.

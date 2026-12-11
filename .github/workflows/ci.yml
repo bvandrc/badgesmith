@@ -63,24 +63,25 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
+      - name: Start wrangler dev
+        run: pnpm exec wrangler dev --port 8787 --local > /tmp/wrangler-dev.log 2>&1 &
+
+      - name: Wait for wrangler dev
+        uses: jtalk/url-health-check-action@v5
+        with:
+          url: http://127.0.0.1:8787/?items=star:1
+          max-attempts: 60
+          retry-delay: 1s
+          retry-all: true
+
       # the unit tests run the renderer on node; this runs the whole route on
       # workerd, the engine Cloudflare itself runs, so it covers what node
       # cannot: the URL parsing, the exact content type camo demands, the
       # cache headers, and the error paths. No credentials, so it works on a
       # fork the same as here.
       - name: Check every route end to end
-        run: |
-          pnpm exec wrangler dev --port 8787 --local > /tmp/wrangler-dev.log 2>&1 &
-          for _ in $(seq 1 60); do
-            if curl -sSf --max-time 2 'http://127.0.0.1:8787/?items=star:1' > /dev/null 2>&1; then
-              ready=1
-              break
-            fi
-            sleep 1
-          done
-          if [ -z "$ready" ]; then
-            echo "::error::wrangler dev never became ready"
-            cat /tmp/wrangler-dev.log
-            exit 1
-          fi
-          BASE_URL=http://127.0.0.1:8787 pnpm e2e
+        run: BASE_URL=http://127.0.0.1:8787 pnpm e2e
+
+      - name: Show the wrangler dev log
+        if: failure()
+        run: cat /tmp/wrangler-dev.log
